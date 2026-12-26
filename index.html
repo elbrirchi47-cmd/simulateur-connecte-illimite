@@ -397,6 +397,15 @@
   .break { word-break: break-all; }
 
   #cycles .controls { margin-top: 1rem; }
+  .gen-steps p { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+  .gen-example {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .gen-example .metric-sub { margin-top: 0.2rem; font-size: 0.74rem; }
   .gen-list {
     margin-top: 1rem;
     display: grid;
@@ -918,6 +927,8 @@
       <div class="controls">
         <button type="button" id="gen-run" class="btn btn-primary" data-i18n="gen.run">Générer les cycles</button>
         <button type="button" id="gen-clear" class="btn btn-ghost" data-i18n="gen.clear">Effacer</button>
+        <button type="button" id="gen-export-json" class="btn btn-ghost" data-i18n="btn.exportJson">Export JSON</button>
+        <button type="button" id="gen-export-csv" class="btn btn-ghost" data-i18n="btn.exportCsv">Export CSV</button>
       </div>
 
       <div class="grid results" aria-live="polite">
@@ -933,6 +944,28 @@
           <div class="metric-label" data-i18n="gen.mFingerprint">Empreinte de la graine</div>
           <div class="metric-value sm mono" id="gen-fingerprint">—</div>
         </div>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary data-i18n="gen.explainSummary">Comment un identifiant est-il calculé ?</summary>
+          <div class="gen-steps">
+            <p data-i18n="gen.explainStep1">1. On assemble un message : la graine publique, le séparateur « |cycle| » puis le numéro du cycle.</p>
+            <p data-i18n="gen.explainStep2">2. Ce message passe dans SHA-256 et produit 64 caractères hexadécimaux.</p>
+            <p data-i18n="gen.explainStep3">3. L'identifiant reprend le préfixe « sim1 » suivi des 38 premiers caractères du condensat.</p>
+            <p data-i18n="gen.explainStep4">4. Le capital fictif du cycle est tiré des 8 premiers caractères, ramenés entre 0 et 999,99 €.</p>
+            <div class="gen-example">
+              <div>
+                <div class="metric-label" data-i18n="gen.exMessage">Message du cycle 1</div>
+                <div class="metric-sub mono break" id="gen-ex-message">—</div>
+              </div>
+              <div>
+                <div class="metric-label" data-i18n="gen.exHash">Condensat SHA-256</div>
+                <div class="metric-sub mono break" id="gen-ex-hash">—</div>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
 
       <div class="gen-list" id="gen-list"></div>
@@ -1181,6 +1214,16 @@
       "gen.note": "Ces identifiants ne sont ni des adresses de portefeuille ni des clés : ils ne donnent accès à aucun fonds et ne peuvent pas signer de transaction. Aucune clé privée n'est créée, demandée ou stockée. Les capitaux affichés sont fictifs.",
       "log.genRun": "{count} cycle(s) indexé(s) en simulation, capital fictif cumulé {cap} €.",
       "log.genCleared": "Générateur de cycles effacé.",
+      "gen.explainSummary": "Comment un identifiant est-il calculé ?",
+      "gen.explainStep1": "1. On assemble un message : la graine publique, le séparateur « |cycle| » puis le numéro du cycle.",
+      "gen.explainStep2": "2. Ce message passe dans SHA-256 et produit 64 caractères hexadécimaux.",
+      "gen.explainStep3": "3. L'identifiant reprend le préfixe « sim1 » suivi des 38 premiers caractères du condensat.",
+      "gen.explainStep4": "4. Le capital fictif du cycle est tiré des 8 premiers caractères, ramenés entre 0 et 999,99 €.",
+      "gen.exMessage": "Message du cycle 1",
+      "gen.exHash": "Condensat SHA-256",
+      "log.genExportJson": "Export JSON des cycles généré.",
+      "log.genExportCsv": "Export CSV des cycles généré.",
+      "log.genExportEmpty": "Aucun cycle à exporter : générez d'abord les cycles.",
       "strategy.title": "Stratégie de plateforme",
       "strategy.lead": "Quatre piliers pour transformer un démonstrateur pédagogique en plateforme crédible, mesurable et internationale.",
       "strategy.p1t": "1. Confiance vérifiable",
@@ -1351,6 +1394,16 @@
       "gen.note": "These identifiers are neither wallet addresses nor keys: they give access to no funds and cannot sign a transaction. No private key is created, requested or stored. The displayed capitals are fictional.",
       "log.genRun": "{count} cycle(s) indexed in simulation, cumulative fictional capital {cap} €.",
       "log.genCleared": "Cycle generator cleared.",
+      "gen.explainSummary": "How is an identifier computed?",
+      "gen.explainStep1": "1. A message is assembled: the public seed, the \"|cycle|\" separator, then the cycle number.",
+      "gen.explainStep2": "2. That message goes through SHA-256 and yields 64 hexadecimal characters.",
+      "gen.explainStep3": "3. The identifier takes the \"sim1\" prefix followed by the first 38 characters of the digest.",
+      "gen.explainStep4": "4. The cycle's fictional capital comes from the first 8 characters, mapped between 0 and 999.99 €.",
+      "gen.exMessage": "Message for cycle 1",
+      "gen.exHash": "SHA-256 digest",
+      "log.genExportJson": "Cycle JSON export generated.",
+      "log.genExportCsv": "Cycle CSV export generated.",
+      "log.genExportEmpty": "No cycle to export: generate the cycles first.",
       "strategy.title": "Platform strategy",
       "strategy.lead": "Four pillars to turn an educational demo into a credible, measurable and international platform.",
       "strategy.p1t": "1. Verifiable trust",
@@ -1475,7 +1528,11 @@
     genList: $("gen-list"),
     genCountOut: $("gen-count-out"),
     genCapital: $("gen-capital"),
-    genFingerprint: $("gen-fingerprint")
+    genFingerprint: $("gen-fingerprint"),
+    genExMessage: $("gen-ex-message"),
+    genExHash: $("gen-ex-hash"),
+    genExportJson: $("gen-export-json"),
+    genExportCsv: $("gen-export-csv")
   };
 
   const t = (key, params) => {
@@ -1826,10 +1883,17 @@
   }
 
   // Identifiant de cycle : déterministe, sans clé privée, sans valeur monétaire.
+  function cycleMessage(seed, index) {
+    return String(seed) + "|cycle|" + index;
+  }
+
   function cycleRecord(seed, index) {
-    const hash = sha256Hex(String(seed) + "|cycle|" + index);
+    const message = cycleMessage(seed, index);
+    const hash = sha256Hex(message);
     return {
       index: index,
+      message: message,
+      hash: hash,
       id: "sim1" + hash.slice(0, 38),
       capital: (parseInt(hash.slice(0, 8), 16) % 100000) / 100
     };
@@ -1847,6 +1911,9 @@
 
   function renderGen() {
     el.genFingerprint.textContent = sha256Hex(readSeedInput()).slice(0, 12);
+    const example = cycleRecord(state.sim.gen.generated ? state.sim.gen.seed : readSeedInput(), 1);
+    el.genExMessage.textContent = example.message;
+    el.genExHash.textContent = example.hash;
     el.genList.textContent = "";
     if (!state.sim.gen.generated) {
       el.genCountOut.textContent = nf(0, 0);
@@ -1892,13 +1959,56 @@
       .reduce((sum, rec) => sum + rec.capital, 0);
     addLog("log.genRun", { count: nf(state.sim.gen.count, 0), cap: nf(total, 2) });
     saveState();
+    renderSim();
     renderGen();
+  }
+
+  function generatedCycleRows() {
+    if (!state.sim.gen.generated) return null;
+    const count = Math.floor(clampNum(state.sim.gen.count, 1, GEN_MAX, 1));
+    const rows = [];
+    for (let i = 1; i <= count; i += 1) {
+      const rec = cycleRecord(state.sim.gen.seed, i);
+      rows.push({ cycle: rec.index, identifiant: rec.id, capital_fictif_eur: rec.capital });
+    }
+    return { seed: state.sim.gen.seed, fingerprint: sha256Hex(state.sim.gen.seed).slice(0, 12), rows: rows };
+  }
+
+  function exportGenJson() {
+    const data = generatedCycleRows();
+    if (!data) {
+      addLog("log.genExportEmpty");
+      renderSim();
+      return;
+    }
+    downloadFile(
+      "cycles-simulation.json",
+      JSON.stringify({ simulation: true, avertissement: "Montants fictifs, aucune valeur monétaire.", seed: data.seed, empreinte: data.fingerprint, cycles: data.rows }, null, 2),
+      "application/json"
+    );
+    addLog("log.genExportJson");
+    renderSim();
+  }
+
+  function exportGenCsv() {
+    const data = generatedCycleRows();
+    if (!data) {
+      addLog("log.genExportEmpty");
+      renderSim();
+      return;
+    }
+    const lines = ["cycle,identifiant,capital_fictif_eur"];
+    data.rows.forEach((row) => lines.push(row.cycle + "," + row.identifiant + "," + row.capital_fictif_eur.toFixed(2)));
+    downloadFile("cycles-simulation.csv", lines.join("\n") + "\n", "text/csv");
+    addLog("log.genExportCsv");
+    renderSim();
   }
 
   function clearGenerator() {
     state.sim.gen.generated = false;
     addLog("log.genCleared");
     saveState();
+    renderSim();
     renderGen();
   }
 
@@ -2197,6 +2307,8 @@
 
   el.genRun.addEventListener("click", runGenerator);
   el.genClear.addEventListener("click", clearGenerator);
+  el.genExportJson.addEventListener("click", exportGenJson);
+  el.genExportCsv.addEventListener("click", exportGenCsv);
   el.genSeed.addEventListener("input", () => {
     el.genFingerprint.textContent = sha256Hex(readSeedInput()).slice(0, 12);
   });

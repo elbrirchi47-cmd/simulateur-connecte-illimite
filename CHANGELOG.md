@@ -7,7 +7,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 ### Ajouté
 
 - Générateur de portefeuilles de cycle en mode simulation : identifiant déterministe par cycle, calculé en SHA-256 à partir d'une graine publique, capital fictif cumulé et empreinte de graine vérifiable. Aucune clé privée, aucune adresse de portefeuille, aucun secret stocké.
-- Six tests supplémentaires : vecteurs SHA-256 conformes à Node, déterminisme entre sessions, unicité par graine, format des identifiants, bornes du nombre de cycles, effacement.
+- Explication pas à pas de la dérivation, avec le message exact et le condensat SHA-256 du cycle 1 affichés en clair.
+- Exports JSON et CSV des cycles générés, produits localement, avec avertissement de simulation.
+- Dix tests supplémentaires : vecteurs SHA-256 conformes à Node, déterminisme entre sessions, unicité par graine, format des identifiants, bornes du nombre de cycles, effacement, exemple de dérivation, contenu des exports JSON et CSV, export sans cycle généré.
 
 ## [1.0.0] — 2026-12-27
 

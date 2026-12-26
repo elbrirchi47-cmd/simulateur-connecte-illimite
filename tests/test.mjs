@@ -44,6 +44,15 @@ function boot({ storage = {}, url = "https://example.test/", lang = "fr-FR" } = 
       Object.defineProperty(window.navigator, "languages", { value: [lang], configurable: true });
       Object.entries(storage).forEach(([k, v]) => window.localStorage.setItem(k, v));
       window.__ticks = [];
+      window.__downloads = [];
+      window.Blob = function (parts, options) {
+        const content = parts.join("");
+        window.__downloads.push({ content, type: (options && options.type) || "" });
+        this.size = content.length;
+        this.type = (options && options.type) || "";
+      };
+      window.URL.createObjectURL = () => "blob:test";
+      window.URL.revokeObjectURL = () => {};
       window.setInterval = (fn) => {
         window.__ticks.push(fn);
         return window.__ticks.length;
@@ -383,4 +392,64 @@ test("clearing the generator removes every row and resets the totals", async () 
   await settle();
   assert.equal(doc.querySelectorAll("#gen-list .gen-row").length, 0);
   assert.equal(doc.getElementById("gen-count-out").textContent, "0");
+});
+
+test("the explanation shows the exact message and digest of cycle 1", async () => {
+  const { createHash } = await import("node:crypto");
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  const seed = doc.getElementById("gen-seed").value;
+  const message = seed + "|cycle|1";
+  assert.equal(doc.getElementById("gen-ex-message").textContent, message);
+  assert.equal(
+    doc.getElementById("gen-ex-hash").textContent,
+    createHash("sha256").update(message).digest("hex")
+  );
+});
+
+test("the cycle CSV export lists every generated cycle", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  doc.getElementById("gen-count").value = "3";
+  click(window, "gen-run");
+  await settle();
+  const ids = [...doc.querySelectorAll("#gen-list .gen-id")].map((n) => n.textContent);
+  click(window, "gen-export-csv");
+  await settle();
+  assert.equal(window.__downloads.length, 1);
+  const csv = window.__downloads[0].content;
+  const lines = csv.trim().split("\n");
+  assert.equal(lines[0], "cycle,identifiant,capital_fictif_eur");
+  assert.equal(lines.length, 4);
+  ids.forEach((id, i) => assert.ok(lines[i + 1].includes(id), "csv must contain " + id));
+  assert.match(lines[1], /^1,sim1[0-9a-f]{38},\d+\.\d{2}$/);
+});
+
+test("the cycle JSON export is valid and flagged as a simulation", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  doc.getElementById("gen-count").value = "2";
+  click(window, "gen-run");
+  await settle();
+  click(window, "gen-export-json");
+  await settle();
+  assert.equal(window.__downloads.length, 1);
+  const payload = JSON.parse(window.__downloads[0].content);
+  assert.equal(payload.simulation, true);
+  assert.match(payload.avertissement, /fictif/i);
+  assert.equal(payload.cycles.length, 2);
+  payload.cycles.forEach((row) => assert.match(row.identifiant, /^sim1[0-9a-f]{38}$/));
+});
+
+test("exporting before generating logs a message instead of downloading", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  click(window, "gen-export-csv");
+  await settle();
+  assert.equal(window.__downloads.length, 0);
+  assert.match(doc.getElementById("log-box").textContent, /Aucun cycle à exporter/);
 });
