@@ -65,6 +65,9 @@ tests/test.mjs             # suite de tests (jsdom)
 SECURITY.md                # modèle de menace et signalement
 STRATEGY.md                # stratégie de plateforme et de diffusion
 PROMOTION.md               # kit de diffusion prêt à publier (FR/EN)
+CONTRIBUTING.md            # règles de contribution
+CHANGELOG.md               # journal des versions
+.github/                   # modèles de tickets, de pull request, CI
 ```
 
 ## Personnalisation

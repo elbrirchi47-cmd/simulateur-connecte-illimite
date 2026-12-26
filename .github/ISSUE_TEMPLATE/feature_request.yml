@@ -1,0 +1,29 @@
+name: Proposer une amélioration
+description: Une idée de contenu, de pédagogie ou de fonctionnalité
+title: "[Idée] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème ou manque
+      description: Qu'est-ce qui reste flou ou peu pratique aujourd'hui ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposition
+      description: Décrivez la solution envisagée, même sommairement.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Contraintes du projet
+      description: Ces règles sont structurantes et ne sont pas négociables.
+      options:
+        - label: Ma proposition n'ajoute aucune ressource tierce ni dépendance à l'exécution.
+          required: true
+        - label: Ma proposition ne présente pas le site comme un placement ou une source de revenu.
+          required: true
