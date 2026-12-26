@@ -64,6 +64,7 @@ robots.txt, sitemap.xml    # indexation
 tests/test.mjs             # suite de tests (jsdom)
 SECURITY.md                # modèle de menace et signalement
 STRATEGY.md                # stratégie de plateforme et de diffusion
+PROMOTION.md               # kit de diffusion prêt à publier (FR/EN)
 ```
 
 ## Personnalisation
@@ -79,7 +80,7 @@ Voir [SECURITY.md](SECURITY.md). En résumé : CSP stricte, aucun script tiers, 
 
 ## Stratégie
 
-Voir [STRATEGY.md](STRATEGY.md) : positionnement, boucle de croissance par scouts, plan de diffusion internationale, indicateurs et risques.
+Voir [STRATEGY.md](STRATEGY.md) pour le positionnement, la boucle de croissance par scouts, le plan de diffusion internationale, les indicateurs et les risques. Les textes prêts à publier sont dans [PROMOTION.md](PROMOTION.md).
 
 ## English
 
