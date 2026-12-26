@@ -2,6 +2,13 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- Générateur de portefeuilles de cycle en mode simulation : identifiant déterministe par cycle, calculé en SHA-256 à partir d'une graine publique, capital fictif cumulé et empreinte de graine vérifiable. Aucune clé privée, aucune adresse de portefeuille, aucun secret stocké.
+- Six tests supplémentaires : vecteurs SHA-256 conformes à Node, déterminisme entre sessions, unicité par graine, format des identifiants, bornes du nombre de cycles, effacement.
+
 ## [1.0.0] — 2026-12-27
 
 Première version publique.

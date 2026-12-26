@@ -287,3 +287,100 @@ test("real mode reads on-chain data in read-only mode", async () => {
   assert.ok(!calls.includes("eth_sendTransaction"), "must never send a transaction");
   assert.ok(!calls.includes("personal_sign"), "must never request a signature");
 });
+
+/* ---------- générateur de cycles (simulation) ---------- */
+
+const click = (window, id) => window.document.getElementById(id).dispatchEvent(new window.Event("click"));
+const settle = () => new Promise((r) => setTimeout(r, 20));
+
+test("cycle generator hashes the seed exactly like SHA-256", async () => {
+  const { createHash } = await import("node:crypto");
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  const seed = doc.getElementById("gen-seed").value;
+  const expected = createHash("sha256").update(seed).digest("hex").slice(0, 12);
+  assert.equal(doc.getElementById("gen-fingerprint").textContent, expected);
+});
+
+test("cycle identifiers are deterministic for the same seed and index", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  click(window, "gen-run");
+  await settle();
+  const first = [...doc.querySelectorAll("#gen-list .gen-id")].map((n) => n.textContent);
+  assert.equal(first.length, 5);
+  click(window, "gen-run");
+  await settle();
+  const second = [...doc.querySelectorAll("#gen-list .gen-id")].map((n) => n.textContent);
+  assert.deepEqual(second, first);
+
+  const other = boot();
+  click(other.window, "gen-run");
+  await settle();
+  const third = [...other.window.document.querySelectorAll("#gen-list .gen-id")].map((n) => n.textContent);
+  assert.deepEqual(third, first, "same seed must reproduce the same identifiers across sessions");
+});
+
+test("a different public seed yields different identifiers", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  click(window, "gen-run");
+  await settle();
+  const base = [...doc.querySelectorAll("#gen-list .gen-id")].map((n) => n.textContent);
+  doc.getElementById("gen-seed").value = "autre-graine-publique";
+  click(window, "gen-run");
+  await settle();
+  const changed = [...doc.querySelectorAll("#gen-list .gen-id")].map((n) => n.textContent);
+  assert.equal(changed.length, base.length);
+  changed.forEach((id, i) => assert.notEqual(id, base[i]));
+});
+
+test("cycle identifiers are simulation labels, never wallet addresses or keys", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  click(window, "gen-run");
+  await settle();
+  const ids = [...doc.querySelectorAll("#gen-list .gen-id")].map((n) => n.textContent);
+  assert.ok(ids.length > 0);
+  for (const id of ids) {
+    assert.match(id, /^sim1[0-9a-f]{38}$/);
+    assert.ok(!/^0x/i.test(id), "must not look like an EVM address");
+  }
+  const text = doc.body.textContent.toLowerCase();
+  assert.ok(!text.includes("privatekey"));
+  assert.ok(!text.includes("clé privée réelle"));
+  assert.ok(!/mnemonic|seed phrase|12 words/.test(text));
+  assert.ok(!html.includes("eth_sign"));
+  assert.ok(!html.includes("personal_sign"));
+});
+
+test("the cycle count stays bounded between 1 and 50", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  doc.getElementById("gen-count").value = "999";
+  click(window, "gen-run");
+  await settle();
+  assert.equal(doc.querySelectorAll("#gen-list .gen-row").length, 50);
+  doc.getElementById("gen-count").value = "-4";
+  click(window, "gen-run");
+  await settle();
+  assert.equal(doc.querySelectorAll("#gen-list .gen-row").length, 1);
+});
+
+test("clearing the generator removes every row and resets the totals", async () => {
+  const dom = boot();
+  const { window } = dom;
+  const doc = window.document;
+  click(window, "gen-run");
+  await settle();
+  assert.ok(doc.querySelectorAll("#gen-list .gen-row").length > 0);
+  click(window, "gen-clear");
+  await settle();
+  assert.equal(doc.querySelectorAll("#gen-list .gen-row").length, 0);
+  assert.equal(doc.getElementById("gen-count-out").textContent, "0");
+});

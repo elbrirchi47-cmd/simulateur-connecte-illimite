@@ -11,6 +11,7 @@ Démonstrateur pédagogique open source, sans serveur et sans dépendance : il m
 - **Deux modes** : « Simulation » (valeurs fictives) et « Réel » (uniquement les données renvoyées par le réseau, en lecture seule).
 - Une interface **bilingue FR/EN** avec métadonnées SEO, données structurées et image sociale.
 - Un **modèle de croissance par scouts** : la valeur créée pour la plateforme, jamais une rémunération individuelle.
+- Un **générateur de portefeuilles de cycle** en simulation : identifiants déterministes calculés en SHA-256, sans aucune clé privée ni adresse réelle.
 - Un **journal d'exécution** exportable en JSON et CSV.
 
 ## Ce que ce n'est pas
@@ -50,7 +51,7 @@ npm ci
 npm test
 ```
 
-La suite couvre 16 scénarios : autoportance du fichier, parité des traductions FR/EN, cohérence des identifiants, absence d'origine tierce, démarrage sans erreur, moteur de simulation, pause/reprise, bascule des deux modes, changement de langue, restauration d'état et rejet des valeurs corrompues, modèle de scouts, absence de wallet, échappement des erreurs, et lecture on-chain vérifiant qu'aucune méthode de signature ou d'envoi n'est jamais appelée.
+La suite couvre 22 scénarios : autoportance du fichier, parité des traductions FR/EN, cohérence des identifiants, absence d'origine tierce, démarrage sans erreur, moteur de simulation, pause/reprise, bascule des deux modes, changement de langue, restauration d'état et rejet des valeurs corrompues, modèle de scouts, absence de wallet, échappement des erreurs, lecture on-chain vérifiant qu'aucune méthode de signature ou d'envoi n'est jamais appelée, et générateur de cycles vérifié contre SHA-256 de référence.
 
 ## Structure
 

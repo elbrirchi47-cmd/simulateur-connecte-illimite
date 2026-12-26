@@ -396,6 +396,33 @@
   .metric-sub.mono { font-family: var(--mono); color: var(--muted); }
   .break { word-break: break-all; }
 
+  #cycles .controls { margin-top: 1rem; }
+  .gen-list {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.4rem;
+    max-height: 340px;
+    overflow-y: auto;
+  }
+  .gen-row {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 0.78rem;
+  }
+  .gen-idx { font-family: var(--mono); color: var(--muted); }
+  .gen-id { font-family: var(--mono); color: var(--accent); font-size: 0.72rem; }
+  .gen-cap { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .gen-row { grid-template-columns: 2.6rem 1fr; }
+    .gen-cap { grid-column: 2; color: var(--muted); }
+  }
+
   .wallet-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -868,6 +895,51 @@
       <p class="sub note" data-i18n="scout.note">Modèle linéaire, sans commission de recrutement et sans structure multi-niveaux. Les montants sont fictifs : ils servent à illustrer la boucle de partage, pas à promettre un revenu.</p>
     </section>
 
+    <!-- Générateur de cycles (simulation) -->
+    <section class="card sim-only" id="cycles" aria-labelledby="gen-title">
+      <div class="card-head">
+        <div>
+          <h2 id="gen-title" data-i18n="gen.title">Générateur de portefeuilles de cycle (simulation)</h2>
+          <p class="sub" data-i18n="gen.lead">Chaque cycle reçoit un identifiant calculé par SHA-256 à partir d'une graine publique. Le calcul est déterministe : la même graine et le même index produisent toujours le même identifiant, ce qui rend le résultat vérifiable.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="gen-seed" data-i18n="gen.seedLabel">Graine publique (jamais un secret)</label>
+          <input id="gen-seed" type="text" maxlength="64" value="simulation-pedagogique-v1" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="gen-count" data-i18n="gen.countLabel">Nombre de cycles (1 à 50)</label>
+          <input id="gen-count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="gen-run" class="btn btn-primary" data-i18n="gen.run">Générer les cycles</button>
+        <button type="button" id="gen-clear" class="btn btn-ghost" data-i18n="gen.clear">Effacer</button>
+      </div>
+
+      <div class="grid results" aria-live="polite">
+        <div>
+          <div class="metric-label" data-i18n="gen.mCount">Cycles indexés</div>
+          <div class="metric-value sm" id="gen-count-out">0</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="gen.mCapital">Capital fictif cumulé (€*)</div>
+          <div class="metric-value sm" id="gen-capital">0,00 €</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="gen.mFingerprint">Empreinte de la graine</div>
+          <div class="metric-value sm mono" id="gen-fingerprint">—</div>
+        </div>
+      </div>
+
+      <div class="gen-list" id="gen-list"></div>
+
+      <p class="sub note" data-i18n="gen.note">Ces identifiants ne sont ni des adresses de portefeuille ni des clés : ils ne donnent accès à aucun fonds et ne peuvent pas signer de transaction. Aucune clé privée n'est créée, demandée ou stockée. Les capitaux affichés sont fictifs.</p>
+    </section>
+
     <!-- Stratégie -->
     <section class="card" id="strategie" aria-labelledby="strategy-h">
       <h2 id="strategy-h" data-i18n="strategy.title">Stratégie de plateforme</h2>
@@ -1095,6 +1167,20 @@
       "scout.value": "Valeur créée / mois (€*)",
       "scout.perScout": "Valeur par scout (€*)",
       "scout.note": "Modèle linéaire, sans commission de recrutement et sans structure multi-niveaux. Les montants sont fictifs : ils servent à illustrer la boucle de partage, pas à promettre un revenu.",
+      "gen.title": "Générateur de portefeuilles de cycle (simulation)",
+      "gen.lead": "Chaque cycle reçoit un identifiant calculé par SHA-256 à partir d'une graine publique. Le calcul est déterministe : la même graine et le même index produisent toujours le même identifiant, ce qui rend le résultat vérifiable.",
+      "gen.seedLabel": "Graine publique (jamais un secret)",
+      "gen.countLabel": "Nombre de cycles (1 à 50)",
+      "gen.run": "Générer les cycles",
+      "gen.clear": "Effacer",
+      "gen.mCount": "Cycles indexés",
+      "gen.mCapital": "Capital fictif cumulé (€*)",
+      "gen.mFingerprint": "Empreinte de la graine",
+      "gen.empty": "Aucun cycle généré pour le moment.",
+      "gen.cycle": "Cycle {i}",
+      "gen.note": "Ces identifiants ne sont ni des adresses de portefeuille ni des clés : ils ne donnent accès à aucun fonds et ne peuvent pas signer de transaction. Aucune clé privée n'est créée, demandée ou stockée. Les capitaux affichés sont fictifs.",
+      "log.genRun": "{count} cycle(s) indexé(s) en simulation, capital fictif cumulé {cap} €.",
+      "log.genCleared": "Générateur de cycles effacé.",
       "strategy.title": "Stratégie de plateforme",
       "strategy.lead": "Quatre piliers pour transformer un démonstrateur pédagogique en plateforme crédible, mesurable et internationale.",
       "strategy.p1t": "1. Confiance vérifiable",
@@ -1251,6 +1337,20 @@
       "scout.value": "Value created / month (€*)",
       "scout.perScout": "Value per scout (€*)",
       "scout.note": "Linear model, with no recruitment commission and no multi-level structure. Amounts are fictional: they illustrate the sharing loop, not a promised income.",
+      "gen.title": "Cycle wallet generator (simulation)",
+      "gen.lead": "Each cycle gets an identifier computed with SHA-256 from a public seed. The derivation is deterministic: the same seed and the same index always produce the same identifier, which makes the result verifiable.",
+      "gen.seedLabel": "Public seed (never a secret)",
+      "gen.countLabel": "Number of cycles (1 to 50)",
+      "gen.run": "Generate the cycles",
+      "gen.clear": "Clear",
+      "gen.mCount": "Indexed cycles",
+      "gen.mCapital": "Cumulative fictional capital (€*)",
+      "gen.mFingerprint": "Seed fingerprint",
+      "gen.empty": "No cycle generated yet.",
+      "gen.cycle": "Cycle {i}",
+      "gen.note": "These identifiers are neither wallet addresses nor keys: they give access to no funds and cannot sign a transaction. No private key is created, requested or stored. The displayed capitals are fictional.",
+      "log.genRun": "{count} cycle(s) indexed in simulation, cumulative fictional capital {cap} €.",
+      "log.genCleared": "Cycle generator cleared.",
       "strategy.title": "Platform strategy",
       "strategy.lead": "Four pillars to turn an educational demo into a credible, measurable and international platform.",
       "strategy.p1t": "1. Verifiable trust",
@@ -1304,7 +1404,8 @@
       running: true,
       config: { basePrice: 1, coeff: 0.05, threshold: 2, profile: "balanced", autoConvert: false },
       logs: [],
-      scouted: false
+      scouted: false,
+      gen: { seed: "simulation-pedagogique-v1", count: 5, generated: false }
     },
     wallet: { address: null },
     mode: "sim",
@@ -1366,7 +1467,15 @@
     realBalance: $("real-balance"),
     realAddress: $("real-address"),
     realNote: $("real-note"),
-    realCheckBtn: $("real-check-btn")
+    realCheckBtn: $("real-check-btn"),
+    genSeed: $("gen-seed"),
+    genCount: $("gen-count"),
+    genRun: $("gen-run"),
+    genClear: $("gen-clear"),
+    genList: $("gen-list"),
+    genCountOut: $("gen-count-out"),
+    genCapital: $("gen-capital"),
+    genFingerprint: $("gen-fingerprint")
   };
 
   const t = (key, params) => {
@@ -1432,6 +1541,12 @@
               params: l.params && typeof l.params === "object" ? l.params : null
             }));
         }
+        const g = s.gen && typeof s.gen === "object" ? s.gen : {};
+        state.sim.gen = {
+          seed: typeof g.seed === "string" && g.seed.trim() ? g.seed.slice(0, 64) : "simulation-pedagogique-v1",
+          count: Math.floor(clampNum(g.count, 1, 50, 5)),
+          generated: g.generated === true
+        };
       }
     } catch (_) {}
   }
@@ -1586,6 +1701,7 @@
     if (!state.wallet.address) el.walletPillText.textContent = t("wallet.stateDisconnected");
     renderSim();
     renderScouts();
+    renderGen();
   }
 
   function renderWalletHint() {
@@ -1638,6 +1754,152 @@
     el.scJoined.textContent = nf(joined, 0);
     el.scValue.textContent = nf(value, 0) + " €";
     el.scPer.textContent = nf(per, 2) + " €";
+  }
+
+  /* ---------- générateur de cycles (simulation, sans aucune clé) ---------- */
+
+  const GEN_MAX = 50;
+  const GEN_DEFAULT_SEED = "simulation-pedagogique-v1";
+  const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  // Encodage UTF-8 manuel : identique à TextEncoder, disponible dans tout environnement.
+  function utf8Bytes(str) {
+    const out = [];
+    for (let i = 0; i < str.length; i += 1) {
+      let cp = str.codePointAt(i);
+      if (cp > 0xffff) i += 1;
+      if (cp < 0x80) out.push(cp);
+      else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 63));
+      else if (cp < 0x10000) out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      else out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+    }
+    return Uint8Array.from(out);
+  }
+
+  // SHA-256 pédagogique, sans dépendance : mêmes résultats que la spécification FIPS 180-4.
+  function sha256Hex(input) {
+    const bytes = utf8Bytes(String(input));
+    const bitLen = bytes.length * 8;
+    const total = Math.ceil((bytes.length + 9) / 64) * 64;
+    const buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(total - 4, bitLen >>> 0, false);
+    dv.setUint32(total - 8, Math.floor(bitLen / 4294967296), false);
+    const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const W = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i += 1) W[i] = dv.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i += 1) {
+        const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+        const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i += 1) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA256_K[i] + W[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    let out = "";
+    for (let i = 0; i < 8; i += 1) out += H[i].toString(16).padStart(8, "0");
+    return out;
+  }
+
+  // Identifiant de cycle : déterministe, sans clé privée, sans valeur monétaire.
+  function cycleRecord(seed, index) {
+    const hash = sha256Hex(String(seed) + "|cycle|" + index);
+    return {
+      index: index,
+      id: "sim1" + hash.slice(0, 38),
+      capital: (parseInt(hash.slice(0, 8), 16) % 100000) / 100
+    };
+  }
+
+  function readSeedInput() {
+    const raw = String(el.genSeed.value || "").replace(/\s+/g, " ").trim().slice(0, 64);
+    return raw || GEN_DEFAULT_SEED;
+  }
+
+  function syncGenInputs() {
+    el.genSeed.value = state.sim.gen.seed;
+    el.genCount.value = String(state.sim.gen.count);
+  }
+
+  function renderGen() {
+    el.genFingerprint.textContent = sha256Hex(readSeedInput()).slice(0, 12);
+    el.genList.textContent = "";
+    if (!state.sim.gen.generated) {
+      el.genCountOut.textContent = nf(0, 0);
+      el.genCapital.textContent = nf(0, 2) + " €";
+      const empty = document.createElement("p");
+      empty.className = "sub";
+      empty.textContent = t("gen.empty");
+      el.genList.appendChild(empty);
+      return;
+    }
+    const count = Math.floor(clampNum(state.sim.gen.count, 1, GEN_MAX, 1));
+    let total = 0;
+    for (let i = 1; i <= count; i += 1) {
+      const rec = cycleRecord(state.sim.gen.seed, i);
+      total += rec.capital;
+      const row = document.createElement("div");
+      row.className = "gen-row";
+      const idx = document.createElement("span");
+      idx.className = "gen-idx";
+      idx.textContent = "#" + i;
+      idx.setAttribute("aria-label", t("gen.cycle", { i: i }));
+      const id = document.createElement("span");
+      id.className = "gen-id break";
+      id.textContent = rec.id;
+      const cap = document.createElement("span");
+      cap.className = "gen-cap";
+      cap.textContent = nf(rec.capital, 2) + " €";
+      row.append(idx, id, cap);
+      el.genList.appendChild(row);
+    }
+    el.genCountOut.textContent = nf(count, 0);
+    el.genCapital.textContent = nf(total, 2) + " €";
+  }
+
+  function runGenerator() {
+    state.sim.gen = {
+      seed: readSeedInput(),
+      count: Math.floor(clampNum(el.genCount.value, 1, GEN_MAX, 1)),
+      generated: true
+    };
+    syncGenInputs();
+    const total = Array.from({ length: state.sim.gen.count }, (_, i) => cycleRecord(state.sim.gen.seed, i + 1))
+      .reduce((sum, rec) => sum + rec.capital, 0);
+    addLog("log.genRun", { count: nf(state.sim.gen.count, 0), cap: nf(total, 2) });
+    saveState();
+    renderGen();
+  }
+
+  function clearGenerator() {
+    state.sim.gen.generated = false;
+    addLog("log.genCleared");
+    saveState();
+    renderGen();
   }
 
   /* ---------- wallet (read-only) ---------- */
@@ -1933,6 +2195,12 @@
   el.saveCfgBtn.addEventListener("click", applyConfig);
   el.cfgAuto.addEventListener("change", applyConfig);
 
+  el.genRun.addEventListener("click", runGenerator);
+  el.genClear.addEventListener("click", clearGenerator);
+  el.genSeed.addEventListener("input", () => {
+    el.genFingerprint.textContent = sha256Hex(readSeedInput()).slice(0, 12);
+  });
+
   el.exportJson.addEventListener("click", () => {
     const payload = {
       mode: "local_simulation_read_only_wallet",
@@ -1991,8 +2259,10 @@
     state.sim.scouted = true;
   }
   syncConfigInputs();
+  syncGenInputs();
   applyLanguage();
   renderScouts();
+  renderGen();
   if (state.mode === "sim") startLoop();
 })();
 </script>

@@ -33,7 +33,7 @@ Aucune dépendance n'est nécessaire pour faire tourner le site : `jsdom` ne ser
 
 1. Créez une branche : `git switch -c fix/description-courte`.
 2. Faites des commits atomiques, au message à l'impératif.
-3. Vérifiez `npm test` : les 16 scénarios doivent passer.
+3. Vérifiez `npm test` : les 22 scénarios doivent passer.
 4. Ouvrez une *pull request* en expliquant le problème résolu, pas seulement la modification.
 5. Si l'interface change, joignez une capture en français et en anglais.
 
