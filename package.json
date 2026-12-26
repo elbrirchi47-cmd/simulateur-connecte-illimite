@@ -1,0 +1,14 @@
+{
+  "name": "simulateur-connecte-illimite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Educational open-source simulator: fictional valuation, read-only EIP-1193 wallet, scout growth model.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

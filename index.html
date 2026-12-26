@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#0b1120" />
+
+<title>Simulateur Connecté Illimité &amp; Wallet — démonstrateur pédagogique open source</title>
+<meta name="description" content="Démonstrateur pédagogique open source : simulateur de valorisation fictive, connecteur wallet EIP-1193 en lecture seule, modèle de croissance par scouts et stratégie de plateforme. Aucune transaction, aucun gain réel." />
+<meta name="author" content="elbrirchi47-cmd" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://elbrirchi47-cmd.github.io/simulateur-connecte-illimite/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Simulateur Connecté Illimité" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta property="og:title" content="Simulateur Connecté Illimité &amp; Wallet" />
+<meta property="og:description" content="Simulateur pédagogique open source : valorisation fictive, wallet EIP-1193 en lecture seule, modèle de croissance par scouts. Aucune transaction réelle." />
+<meta property="og:url" content="https://elbrirchi47-cmd.github.io/simulateur-connecte-illimite/" />
+<meta property="og:image" content="https://elbrirchi47-cmd.github.io/simulateur-connecte-illimite/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Interface sombre du simulateur avec métriques et connecteur wallet" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Simulateur Connecté Illimité &amp; Wallet" />
+<meta name="twitter:description" content="Démonstrateur pédagogique open source : valorisation fictive, wallet EIP-1193 en lecture seule. Aucune transaction réelle." />
+<meta name="twitter:image" content="https://elbrirchi47-cmd.github.io/simulateur-connecte-illimite/og-image.png" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='30' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-alt: #1b2640;
+    --border: #2a3a5e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 12% -10%, rgba(56, 189, 248, 0.14), transparent 62%),
+      radial-gradient(900px 480px at 96% 4%, rgba(29, 78, 216, 0.16), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 6px;
+    padding: 0.1em 0.4em;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0.5rem;
+    z-index: 99;
+    background: var(--accent);
+    color: #082f49;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+  .skip-link:focus { left: 0.75rem; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 17, 32, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: center; gap: 0.75rem; color: var(--text); }
+  .brand:hover { text-decoration: none; }
+
+  .diag-mark {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 1rem;
+    color: #fff;
+    transform: rotate(-10deg);
+    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+  }
+
+  .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .brand-name { font-weight: 700; font-size: 0.98rem; }
+  .brand-tag { font-size: 0.75rem; color: var(--muted); }
+
+  .nav { display: flex; gap: 0.15rem; margin-left: auto; flex-wrap: wrap; }
+  .nav a {
+    color: var(--muted);
+    font-size: 0.87rem;
+    font-weight: 500;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+  }
+  .nav a:hover { color: var(--text); background: var(--surface-alt); text-decoration: none; }
+
+  .lang-switch {
+    display: inline-flex;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .lang-btn.is-active { background: var(--accent); color: #082f49; }
+
+  /* ---------- layout ---------- */
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.6rem 1.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    padding: 2.2rem 1.6rem;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background:
+      linear-gradient(140deg, rgba(56, 189, 248, 0.12), transparent 55%),
+      var(--surface);
+    box-shadow: 0 20px 50px -30px rgba(2, 8, 23, 0.9);
+  }
+
+  .kicker {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.5rem, 3.4vw, 2.15rem);
+    line-height: 1.22;
+    margin: 0.6rem 0 0.7rem;
+    letter-spacing: -0.02em;
+    max-width: 26ch;
+  }
+
+  .lead {
+    color: var(--muted);
+    max-width: 62ch;
+    font-size: 0.98rem;
+  }
+
+  .hero-badges {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.1rem 0;
+  }
+
+  .hero-badges li {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: rgba(52, 211, 153, 0.1);
+    color: #6ee7b7;
+  }
+
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+  /* ---------- disclaimer ---------- */
+  .disclaimer {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    border-radius: 12px;
+    padding: 0.85rem 1.1rem;
+    font-size: 0.87rem;
+    color: #fde68a;
+  }
+  .disclaimer strong { color: #fcd34d; }
+
+  /* ---------- mode switch ---------- */
+  .mode-switch {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .segmented {
+    display: inline-flex;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.is-active { background: var(--accent); color: #082f49; }
+  .seg-btn[data-mode="real"].is-active { background: var(--ok); color: #052e21; }
+
+  .mode-desc { font-size: 0.85rem; color: var(--muted); flex: 1 1 260px; }
+
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.25rem;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+  }
+  .card-head.tight { margin-bottom: 0.6rem; }
+
+  h2 { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+  h3 { font-size: 0.92rem; font-weight: 700; }
+
+  .sub { font-size: 0.83rem; color: var(--muted); }
+  .sub.note { margin-top: 0.9rem; border-left: 2px solid var(--border); padding-left: 0.75rem; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1rem;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 0.87rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:hover { text-decoration: none; }
+
+  .btn-primary { background: var(--accent); color: #082f49; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+  .btn-ghost { background: var(--surface-alt); border-color: var(--border); color: var(--text); }
+  .btn-ghost:hover:not(:disabled) { background: #243252; }
+
+  .btn-stop { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); color: var(--danger); }
+  .btn-stop:hover:not(:disabled) { background: rgba(248, 113, 113, 0.22); }
+
+  /* ---------- status ---------- */
+  .status-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.32rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.paused { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  .dot.idle { background: var(--muted); box-shadow: none; }
+  .dot.pulse { animation: pulse 1.7s ease-in-out infinite; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+  }
+
+  /* ---------- metrics ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .metric-label {
+    font-size: 0.74rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  .metric-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-top: 0.3rem;
+    font-family: var(--mono);
+    letter-spacing: -0.02em;
+    word-break: break-word;
+  }
+  .metric-value.sm { font-size: 1.02rem; }
+
+  .metric-sub { font-size: 0.78rem; color: var(--accent); margin-top: 0.25rem; }
+  .metric-sub.mono { font-family: var(--mono); color: var(--muted); }
+  .break { word-break: break-all; }
+
+  .wallet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .grid.results { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+  /* ---------- forms ---------- */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.79rem; color: var(--muted); font-weight: 500; }
+
+  .field input,
+  .field select {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.9rem;
+    font-family: var(--mono);
+    width: 100%;
+  }
+  .field input:focus,
+  .field select:focus { border-color: var(--accent); }
+
+  .toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-top: 0.95rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .toggle-row input { margin-top: 0.25rem; accent-color: var(--accent); }
+
+  /* ---------- logs ---------- */
+  .log-box {
+    background: #070b14;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem;
+    max-height: 250px;
+    overflow-y: auto;
+    font-family: var(--mono);
+    font-size: 0.79rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .log-entry {
+    display: flex;
+    gap: 0.6rem;
+    border-bottom: 1px solid rgba(42, 58, 94, 0.45);
+    padding-bottom: 0.35rem;
+  }
+  .log-entry:last-child { border-bottom: 0; }
+
+  .log-time { color: var(--muted); flex-shrink: 0; }
+  .log-msg { color: #e2e8f0; word-break: break-word; }
+
+  /* ---------- content blocks ---------- */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .pillars article {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .pillars h3 { margin-bottom: 0.4rem; color: var(--accent); }
+  .pillars p { font-size: 0.85rem; color: var(--muted); }
+
+  .sub-title { margin-top: 1.5rem; font-size: 0.95rem; }
+
+  .roadmap {
+    margin: 0.7rem 0 0 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .roadmap strong { color: var(--text); }
+
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.8rem;
+  }
+  .checklist li {
+    position: relative;
+    padding-left: 1.55rem;
+    font-size: 0.87rem;
+    color: var(--muted);
+  }
+  .checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--ok);
+    font-weight: 700;
+  }
+
+  /* ---------- faq ---------- */
+  .faq { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; }
+
+  .faq details {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 0.95rem;
+  }
+
+  .faq summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: " +"; color: var(--accent); font-weight: 700; }
+  .faq details[open] summary::after { content: " −"; }
+  .faq p { margin-top: 0.55rem; font-size: 0.85rem; color: var(--muted); }
+
+  /* ---------- footer ---------- */
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+    background: rgba(7, 11, 20, 0.6);
+  }
+
+  .footer-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.3rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .hidden { display: none !important; }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 680px) {
+    .app { padding: 1rem 0.85rem 1.6rem; }
+    .hero { padding: 1.5rem 1.1rem; }
+    .hero h1 { max-width: none; }
+    .topbar-inner { padding: 0.6rem 0.85rem; }
+    .nav { order: 3; width: 100%; overflow-x: auto; }
+    .metric-value { font-size: 1.2rem; }
+    .controls .btn { flex: 1 1 auto; }
+    .card { padding: 1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Simulateur Connecté Illimité & Wallet",
+  "url": "https://elbrirchi47-cmd.github.io/simulateur-connecte-illimite/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "inLanguage": ["fr", "en"],
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "description": "Démonstrateur pédagogique open source : simulateur de valorisation fictive, connecteur wallet EIP-1193 en lecture seule et modèle de croissance par scouts. Aucune transaction ni gain réel.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Simulateur Connecté Illimité">
+      <span class="diag-mark" aria-hidden="true">{}</span>
+      <span class="brand-text">
+        <span class="brand-name" data-i18n="brand.name">Simulateur Connecté Illimité</span>
+        <span class="brand-tag" data-i18n="brand.tagline">Démonstrateur open source — simulation</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#simulateur" data-i18n="nav.simulator">Simulateur</a>
+      <a href="#scouts" data-i18n="nav.scouts">Scouts</a>
+      <a href="#strategie" data-i18n="nav.strategy">Stratégie</a>
+      <a href="#securite" data-i18n="nav.security">Sécurité</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+
+    <div class="lang-switch" role="group" aria-label="Langue / Language">
+      <button type="button" class="lang-btn is-active" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="app" id="top">
+
+    <section class="hero">
+      <p class="kicker" data-i18n="hero.kicker">Simulation pédagogique · lecture seule · open source</p>
+      <h1 data-i18n="hero.title">Comprendre une valorisation « illimitée » sans jamais risquer un centime</h1>
+      <p class="lead" data-i18n="hero.lead">Un simulateur transparent qui rend visible ce que ces mécaniques font réellement : des chiffres calculés localement, un wallet connecté en lecture seule, et aucune promesse de rendement.</p>
+      <ul class="hero-badges">
+        <li data-i18n="hero.badge1">0 € engagé</li>
+        <li data-i18n="hero.badge2">Wallet en lecture seule</li>
+        <li data-i18n="hero.badge3">Aucune donnée envoyée</li>
+      </ul>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#simulateur" data-i18n="hero.cta1">Lancer le simulateur</a>
+        <a class="btn btn-ghost" href="#strategie" data-i18n="hero.cta2">Voir la stratégie</a>
+      </div>
+    </section>
+
+    <aside class="disclaimer" role="note">
+      <strong data-i18n="disc.title">Ceci n'est pas un placement.</strong>
+      <span id="disc-body" data-i18n="disc.body">Les montants affichés sont fictifs et calculés dans votre navigateur. Le connecteur wallet est strictement en lecture seule : aucune signature, aucune transaction, aucun encaissement. Rien ici ne constitue un conseil financier.</span>
+    </aside>
+
+    <!-- Deux modes : simulation fictive / données réelles en lecture seule -->
+    <section class="mode-switch" aria-labelledby="mode-title">
+      <h2 id="mode-title" class="visually-hidden" data-i18n="mode.title">Choix du mode</h2>
+      <div class="segmented" role="group" aria-labelledby="mode-title">
+        <button type="button" id="mode-sim" class="seg-btn is-active" data-mode="sim" aria-pressed="true" data-i18n="mode.sim">Simulation</button>
+        <button type="button" id="mode-real" class="seg-btn" data-mode="real" aria-pressed="false" data-i18n="mode.real">Réel</button>
+      </div>
+      <p class="mode-desc" id="mode-desc" data-i18n="mode.descSim">Mode simulation : valorisation fictive, calculée localement, sans aucune valeur financière.</p>
+    </section>
+
+    <!-- Données réelles (lecture seule on-chain) -->
+    <section class="card real-only hidden" aria-labelledby="real-title">
+      <div class="card-head">
+        <div>
+          <h2 id="real-title" data-i18n="real.title">Mode réel — données on-chain en lecture seule</h2>
+          <p class="sub" data-i18n="real.lead">Ici, aucun chiffre n'est inventé : la page affiche uniquement ce que le réseau répond pour l'adresse connectée. Aucune signature, aucune transaction n'est possible depuis cette interface.</p>
+        </div>
+        <div class="controls">
+          <button type="button" id="real-check-btn" class="btn btn-primary" data-i18n="real.check">Vérifier on-chain</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="metric-label" data-i18n="real.chain">Réseau</div>
+          <div class="metric-value sm" id="real-chain">—</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="real.block">Dernier bloc</div>
+          <div class="metric-value sm" id="real-block">—</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="real.balance">Solde natif</div>
+          <div class="metric-value sm" id="real-balance">—</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="real.address">Adresse</div>
+          <div class="metric-value sm" id="real-address">—</div>
+        </div>
+      </div>
+
+      <p class="sub note" id="real-note" data-i18n="real.needWallet">Connectez un wallet en lecture seule pour interroger le réseau. Sans wallet, aucune donnée réelle ne peut être lue.</p>
+    </section>
+
+    <!-- Wallet -->
+    <section class="card" id="simulateur" aria-labelledby="wallet-title">
+      <div class="card-head">
+        <div>
+          <h2 id="wallet-title" data-i18n="wallet.title">Connecteur wallet (MetaMask / EIP-1193)</h2>
+          <p class="sub" id="wallet-hint" data-i18n="wallet.hint">Lecture seule de l'adresse, du réseau et du solde natif. Aucune signature demandée.</p>
+        </div>
+        <div class="controls">
+          <button type="button" id="connect-wallet-btn" class="btn btn-primary" data-i18n="wallet.connect">Connecter le wallet</button>
+          <button type="button" id="refresh-wallet-btn" class="btn btn-ghost hidden" data-i18n="wallet.refresh">Actualiser</button>
+          <button type="button" id="disconnect-wallet-btn" class="btn btn-ghost hidden" data-i18n="wallet.disconnect">Déconnecter</button>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <span class="status-pill"><span class="dot idle" id="wallet-dot"></span><span id="wallet-pill-text" data-i18n="wallet.stateDisconnected">Wallet déconnecté</span></span>
+        <span class="status-pill sim-only"><span class="dot pulse" id="status-dot"></span><span id="status-text" data-i18n="sim.running">En cours</span></span>
+      </div>
+
+      <div id="wallet-details" class="wallet-grid hidden">
+        <div>
+          <div class="metric-label" data-i18n="wallet.addrLabel">Adresse connectée</div>
+          <div class="metric-value sm" id="w-address">—</div>
+          <div class="metric-sub mono break" id="w-address-full">—</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="wallet.chainLabel">Réseau (chainId)</div>
+          <div class="metric-value sm" id="w-chain">—</div>
+          <div class="metric-sub mono" id="w-chain-id">—</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="wallet.balanceLabel">Solde natif on-chain</div>
+          <div class="metric-value sm" id="w-balance">—</div>
+          <div class="metric-sub" data-i18n="wallet.balanceNote">Lecture directe via eth_getBalance</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stratégie simulée -->
+    <section class="card sim-only" aria-labelledby="strat-title">
+      <div class="card-head">
+        <div>
+          <h2 id="strat-title" data-i18n="strat.title">Stratégie « Connectée Illimitée » (simulation)</h2>
+          <p class="sub"><span data-i18n="strat.formulaLabel">Formule locale :</span> <code>Valeur_SIM = Base × (1 + Coefficient × Palier)</code></p>
+        </div>
+        <span class="status-pill" id="strategy-mode-pill" data-i18n="strat.modeOff">Auto-conversion : OFF</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfg-base" data-i18n="strat.base">Prix de base fictif (€ / SIM)</label>
+          <input id="cfg-base" type="number" step="0.05" min="0.01" value="1.00" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="cfg-coeff" data-i18n="strat.coeff">Coefficient de palier</label>
+          <input id="cfg-coeff" type="number" step="0.01" min="0" max="5" value="0.05" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="cfg-threshold" data-i18n="strat.threshold">Seuil d'auto-conversion (SIM)</label>
+          <input id="cfg-threshold" type="number" step="0.5" min="0.5" value="2.00" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="cfg-profile" data-i18n="strat.profile">Profil de cadence</label>
+          <select id="cfg-profile">
+            <option value="balanced" data-i18n="strat.profileBalanced">Équilibré (borné)</option>
+            <option value="step" data-i18n="strat.profileStep">Paliers discrets</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="toggle-row" for="cfg-autoconvert">
+        <input id="cfg-autoconvert" type="checkbox" />
+        <span data-i18n="strat.autoLabel">Convertir automatiquement les jetons SIM dès le seuil atteint</span>
+      </label>
+    </section>
+
+    <!-- Métriques -->
+    <section class="grid sim-only" aria-label="Métriques de simulation">
+      <div class="card">
+        <div class="metric-label" data-i18n="m.cycles">Cycles exécutés</div>
+        <div class="metric-value" id="m-cycles">0</div>
+        <div class="metric-sub" data-i18n="m.cyclesSub">Intervalle : 2 s</div>
+      </div>
+      <div class="card">
+        <div class="metric-label" data-i18n="m.tokens">Jetons simulés (SIM)</div>
+        <div class="metric-value" id="m-tokens">0,0000</div>
+        <div class="metric-sub" data-i18n="m.tokensSub">Émission virtuelle par cycle</div>
+      </div>
+      <div class="card">
+        <div class="metric-label" data-i18n="m.rate">Valorisation unitaire (SIM*)</div>
+        <div class="metric-value" id="m-rate">1,0000 €</div>
+        <div class="metric-sub"><span data-i18n="m.tierLabel">Palier actif</span> : <span id="m-tier">0</span></div>
+      </div>
+      <div class="card">
+        <div class="metric-label" data-i18n="m.eur">Total converti (EUR*)</div>
+        <div class="metric-value" id="m-eur">0,00 €</div>
+        <div class="metric-sub" data-i18n="m.eurSub">* Fictif, hors marché réel</div>
+      </div>
+    </section>
+
+    <section class="card sim-only">
+      <div class="controls">
+        <button type="button" id="toggle-btn" class="btn btn-stop" data-i18n="btn.stop">Arrêter</button>
+        <button type="button" id="convert-btn" class="btn btn-primary" data-i18n="btn.convert">Convertir maintenant</button>
+        <button type="button" id="save-cfg-btn" class="btn btn-ghost" data-i18n="btn.apply">Appliquer les paramètres</button>
+        <button type="button" id="export-json" class="btn btn-ghost" data-i18n="btn.exportJson">Export JSON</button>
+        <button type="button" id="export-csv" class="btn btn-ghost" data-i18n="btn.exportCsv">Export CSV</button>
+        <button type="button" id="reset-btn" class="btn btn-ghost" data-i18n="btn.reset">Réinitialiser</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="logs-title">
+      <div class="card-head tight">
+        <h2 id="logs-title" data-i18n="logs.title">Journal d'exécution</h2>
+        <span class="sub" id="log-count" data-i18n="logs.countZero">0 entrée</span>
+      </div>
+      <div class="log-box" id="log-box" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <noscript><p class="sub" data-i18n="logs.nojs">Le simulateur nécessite JavaScript. Aucune requête réseau n'est effectuée.</p></noscript>
+    </section>
+
+    <!-- Scouts -->
+    <section class="card" id="scouts" aria-labelledby="scout-title">
+      <div class="card-head">
+        <div>
+          <h2 id="scout-title" data-i18n="scout.title">Réseau de scouts — modèle de croissance</h2>
+          <p class="sub" data-i18n="scout.lead">Le scout partage le projet, mesure son impact et fait grandir la plateforme. Le modèle ci-dessous estime la valeur créée pour le système, jamais une rémunération individuelle.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="sc-n" data-i18n="scout.nLabel">Scouts actifs</label>
+          <input id="sc-n" type="number" min="1" max="100000" step="1" value="50" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="sc-i" data-i18n="scout.iLabel">Partages par scout / mois</label>
+          <input id="sc-i" type="number" min="0" max="100" step="1" value="8" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="sc-c" data-i18n="scout.cLabel">Taux de conversion (%)</label>
+          <input id="sc-c" type="number" min="0" max="100" step="1" value="12" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="sc-v" data-i18n="scout.vLabel">Valeur fictive par participant (€)</label>
+          <input id="sc-v" type="number" min="0" max="1000" step="0.5" value="3" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="grid results" aria-live="polite">
+        <div>
+          <div class="metric-label" data-i18n="scout.reach">Portée mensuelle</div>
+          <div class="metric-value sm" id="sc-reach">0</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="scout.joined">Participants actifs / mois</div>
+          <div class="metric-value sm" id="sc-joined">0</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="scout.value">Valeur créée / mois (€*)</div>
+          <div class="metric-value sm" id="sc-value">0</div>
+        </div>
+        <div>
+          <div class="metric-label" data-i18n="scout.perScout">Valeur par scout (€*)</div>
+          <div class="metric-value sm" id="sc-per">0</div>
+        </div>
+      </div>
+
+      <p class="sub note" data-i18n="scout.note">Modèle linéaire, sans commission de recrutement et sans structure multi-niveaux. Les montants sont fictifs : ils servent à illustrer la boucle de partage, pas à promettre un revenu.</p>
+    </section>
+
+    <!-- Stratégie -->
+    <section class="card" id="strategie" aria-labelledby="strategy-h">
+      <h2 id="strategy-h" data-i18n="strategy.title">Stratégie de plateforme</h2>
+      <p class="sub" data-i18n="strategy.lead">Quatre piliers pour transformer un démonstrateur pédagogique en plateforme crédible, mesurable et internationale.</p>
+
+      <div class="pillars">
+        <article>
+          <h3 data-i18n="strategy.p1t">1. Confiance vérifiable</h3>
+          <p data-i18n="strategy.p1b">Code source public, aucun serveur, aucune collecte. La crédibilité vient de ce que l'utilisateur peut inspecter, pas de ce qu'on affirme.</p>
+        </article>
+        <article>
+          <h3 data-i18n="strategy.p2t">2. Valeur pédagogique</h3>
+          <p data-i18n="strategy.p2b">Montrer le mécanisme plutôt que le vendre : paliers, conversion, journal d'audit et export des données rendent le modèle lisible.</p>
+        </article>
+        <article>
+          <h3 data-i18n="strategy.p3t">3. Diffusion internationale</h3>
+          <p data-i18n="strategy.p3b">Interface bilingue, métadonnées structurées, contenus indexables et messages adaptés par canal : le partage devient un actif durable.</p>
+        </article>
+        <article>
+          <h3 data-i18n="strategy.p4t">4. Boucle de scouts</h3>
+          <p data-i18n="strategy.p4b">Chaque scout documente un cas d'usage, le partage et mesure son impact. La valeur revient au système sous forme de contenu et de confiance.</p>
+        </article>
+      </div>
+
+      <h3 class="sub-title" data-i18n="strategy.roadmap">Feuille de route</h3>
+      <ol class="roadmap">
+        <li><strong data-i18n="strategy.r1t">Phase 1 — Publier</strong> <span data-i18n="strategy.r1b">dépôt public, licence MIT, page hébergée, métadonnées SEO et image sociale.</span></li>
+        <li><strong data-i18n="strategy.r2t">Phase 2 — Prouver</strong> <span data-i18n="strategy.r2b">tests automatisés, guide de sécurité, politique de contribution, journal des versions.</span></li>
+        <li><strong data-i18n="strategy.r3t">Phase 3 — Diffuser</strong> <span data-i18n="strategy.r3b">kit de lancement bilingue, publications ciblées, réponses aux communautés, suivi des sources de trafic.</span></li>
+        <li><strong data-i18n="strategy.r4t">Phase 4 — Animer</strong> <span data-i18n="strategy.r4b">programme de scouts avec objectifs mesurables et rapport public mensuel.</span></li>
+      </ol>
+    </section>
+
+    <!-- Sécurité -->
+    <section class="card" id="securite" aria-labelledby="security-h">
+      <h2 id="security-h" data-i18n="security.title">Sécurité et conformité</h2>
+      <ul class="checklist">
+        <li data-i18n="security.s1">Politique de sécurité du contenu stricte : aucune ressource tierce, aucun script externe, aucun cadre intégré.</li>
+        <li data-i18n="security.s2">Aucune clé privée, aucune signature, aucune transaction : le wallet est interrogé en lecture seule.</li>
+        <li data-i18n="security.s3">Aucune télémétrie, aucun cookie publicitaire : les données restent dans le stockage local du navigateur.</li>
+        <li data-i18n="security.s4">Entrées validées et bornées, contenu du journal échappé, exports générés localement.</li>
+        <li data-i18n="security.s5">Mentions explicites de simulation sur chaque montant affiché.</li>
+        <li data-i18n="security.s6">Code source auditable, licence MIT, signalement de vulnérabilité documenté.</li>
+      </ul>
+    </section>
+
+    <!-- FAQ -->
+    <section class="card" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" data-i18n="faq.title">Questions fréquentes</h2>
+      <div class="faq">
+        <details>
+          <summary data-i18n="faq.q1">Est-ce que je peux gagner de l'argent avec ce site ?</summary>
+          <p data-i18n="faq.a1">Non. Tous les montants sont simulés localement et n'ont aucune valeur marchande. Le site ne reçoit aucun paiement et ne distribue aucun gain.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q2">Que fait exactement la connexion au wallet ?</summary>
+          <p data-i18n="faq.a2">Elle lit l'adresse publique, le réseau et le solde natif. Aucune signature, aucun transfert, aucune autorisation de dépense n'est demandée.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q3">Où vont mes données ?</summary>
+          <p data-i18n="faq.a3">Nulle part. L'état du simulateur reste dans le stockage local de votre navigateur et vous pouvez l'effacer avec le bouton de réinitialisation.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q4">Puis-je réutiliser le code ?</summary>
+          <p data-i18n="faq.a4">Oui, sous licence MIT. Le dépôt public contient le code, les tests, la stratégie et le guide de sécurité.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q5">Comment devenir scout ?</summary>
+          <p data-i18n="faq.a5">En partageant le projet et en documentant un cas d'usage utile. Le modèle de scouts mesure la portée et la valeur créée pour la plateforme, sans rémunération individuelle.</p>
+        </details>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p data-i18n="footer.text">Projet open source sous licence MIT. Simulation pédagogique sans valeur financière.</p>
+    <p class="sub">
+      <a href="https://github.com/elbrirchi47-cmd/simulateur-connecte-illimite" rel="noopener noreferrer" target="_blank">Code source</a>
+      <span aria-hidden="true"> · </span>
+      <a href="https://github.com/elbrirchi47-cmd/simulateur-connecte-illimite/blob/main/SECURITY.md" rel="noopener noreferrer" target="_blank" data-i18n="footer.security">Sécurité</a>
+      <span aria-hidden="true"> · </span>
+      <a href="https://github.com/elbrirchi47-cmd/simulateur-connecte-illimite/blob/main/LICENSE" rel="noopener noreferrer" target="_blank">MIT</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "sim_unlimited_wallet_v2";
+  const LANG_KEY = "sim_unlimited_lang";
+  const TICK_MS = 2000;
+  const MAX_LOGS = 70;
+  const MAX_CYCLES = 1e9;
+  const MODE_KEY = "sim_unlimited_mode";
+
+  const CHAINS = {
+    "0x1": { name: "Ethereum Mainnet", symbol: "ETH", decimals: 18 },
+    "0xaa36a7": { name: "Sepolia Testnet", symbol: "ETH", decimals: 18 },
+    "0x89": { name: "Polygon Mainnet", symbol: "POL", decimals: 18 },
+    "0xa4b1": { name: "Arbitrum One", symbol: "ETH", decimals: 18 },
+    "0xa": { name: "OP Mainnet", symbol: "ETH", decimals: 18 },
+    "0x38": { name: "BNB Smart Chain", symbol: "BNB", decimals: 18 },
+    "0x2105": { name: "Base Mainnet", symbol: "ETH", decimals: 18 }
+  };
+
+  const I18N = {
+    fr: {
+      "meta.title": "Simulateur Connecté Illimité & Wallet — démonstrateur pédagogique open source",
+      "meta.description": "Démonstrateur pédagogique open source : simulateur de valorisation fictive, connecteur wallet EIP-1193 en lecture seule, modèle de croissance par scouts et stratégie de plateforme. Aucune transaction, aucun gain réel.",
+      "brand.name": "Simulateur Connecté Illimité",
+      "brand.tagline": "Démonstrateur open source — simulation",
+      "nav.simulator": "Simulateur",
+      "nav.scouts": "Scouts",
+      "nav.strategy": "Stratégie",
+      "nav.security": "Sécurité",
+      "nav.faq": "FAQ",
+      "mode.title": "Choix du mode",
+      "mode.sim": "Simulation",
+      "mode.real": "Réel",
+      "mode.descSim": "Mode simulation : valorisation fictive, calculée localement, sans aucune valeur financière.",
+      "mode.descReal": "Mode réel : uniquement les données renvoyées par le réseau pour votre adresse, en lecture seule.",
+      "real.title": "Mode réel — données on-chain en lecture seule",
+      "real.lead": "Ici, aucun chiffre n'est inventé : la page affiche uniquement ce que le réseau répond pour l'adresse connectée. Aucune signature, aucune transaction n'est possible depuis cette interface.",
+      "real.check": "Vérifier on-chain",
+      "real.chain": "Réseau",
+      "real.block": "Dernier bloc",
+      "real.balance": "Solde natif",
+      "real.address": "Adresse",
+      "real.needWallet": "Connectez un wallet en lecture seule pour interroger le réseau. Sans wallet, aucune donnée réelle ne peut être lue.",
+      "log.realFail": "Lecture on-chain impossible : aucune donnée réelle n'a pu être obtenue.",
+      "hero.kicker": "Simulation pédagogique · lecture seule · open source",
+      "hero.title": "Comprendre une valorisation « illimitée » sans jamais risquer un centime",
+      "hero.lead": "Un simulateur transparent qui rend visible ce que ces mécaniques font réellement : des chiffres calculés localement, un wallet connecté en lecture seule, et aucune promesse de rendement.",
+      "hero.badge1": "0 € engagé",
+      "hero.badge2": "Wallet en lecture seule",
+      "hero.badge3": "Aucune donnée envoyée",
+      "hero.cta1": "Lancer le simulateur",
+      "hero.cta2": "Voir la stratégie",
+      "disc.title": "Ceci n'est pas un placement.",
+      "disc.body": "Les montants affichés sont fictifs et calculés dans votre navigateur. Le connecteur wallet est strictement en lecture seule : aucune signature, aucune transaction, aucun encaissement. Rien ici ne constitue un conseil financier.",
+      "disc.bodyReal": "Mode réel : seules les données renvoyées par le réseau pour votre adresse sont affichées, en lecture seule. Aucune signature n'est demandée, aucune transaction n'est possible depuis cette page.",
+      "wallet.title": "Connecteur wallet (MetaMask / EIP-1193)",
+      "wallet.hint": "Lecture seule de l'adresse, du réseau et du solde natif. Aucune signature demandée.",
+      "wallet.connect": "Connecter le wallet",
+      "wallet.refresh": "Actualiser",
+      "wallet.disconnect": "Déconnecter",
+      "wallet.stateDisconnected": "Wallet déconnecté",
+      "wallet.addrLabel": "Adresse connectée",
+      "wallet.chainLabel": "Réseau (chainId)",
+      "wallet.balanceLabel": "Solde natif on-chain",
+      "wallet.balanceNote": "Lecture directe via eth_getBalance",
+      "wallet.connectedHint": "Wallet connecté en lecture seule (aucune signature requise).",
+      "wallet.noProviderHint": "Aucun wallet détecté. Installez MetaMask ou ouvrez la page dans un navigateur Web3.",
+      "wallet.refusedHint": "Connexion annulée ou refusée.",
+      "wallet.localHint": "Déconnecté localement de l'interface.",
+      "wallet.evmNetwork": "Réseau EVM",
+      "sim.running": "En cours",
+      "sim.stopped": "Arrêté",
+      "strat.title": "Stratégie « Connectée Illimitée » (simulation)",
+      "strat.formulaLabel": "Formule locale :",
+      "strat.base": "Prix de base fictif (€ / SIM)",
+      "strat.coeff": "Coefficient de palier",
+      "strat.threshold": "Seuil d'auto-conversion (SIM)",
+      "strat.profile": "Profil de cadence",
+      "strat.profileBalanced": "Équilibré (borné)",
+      "strat.profileStep": "Paliers discrets",
+      "strat.autoLabel": "Convertir automatiquement les jetons SIM dès le seuil atteint",
+      "strat.modeOn": "Auto-conversion : ON",
+      "strat.modeOff": "Auto-conversion : OFF",
+      "m.cycles": "Cycles exécutés",
+      "m.cyclesSub": "Intervalle : 2 s",
+      "m.tokens": "Jetons simulés (SIM)",
+      "m.tokensSub": "Émission virtuelle par cycle",
+      "m.rate": "Valorisation unitaire (SIM*)",
+      "m.tierLabel": "Palier actif",
+      "m.eur": "Total converti (EUR*)",
+      "m.eurSub": "* Fictif, hors marché réel",
+      "btn.stop": "Arrêter",
+      "btn.resume": "Reprendre",
+      "btn.convert": "Convertir maintenant",
+      "btn.apply": "Appliquer les paramètres",
+      "btn.exportJson": "Export JSON",
+      "btn.exportCsv": "Export CSV",
+      "btn.reset": "Réinitialiser",
+      "logs.title": "Journal d'exécution",
+      "logs.countZero": "0 entrée",
+      "logs.countOne": "1 entrée",
+      "logs.countMany": "{n} entrées",
+      "logs.nojs": "Le simulateur nécessite JavaScript. Aucune requête réseau n'est effectuée.",
+      "log.ready": "Interface prête. Simulation locale et wallet en lecture seule.",
+      "log.walletConnected": "Wallet connecté en lecture seule : {addr}",
+      "log.walletRefused": "Wallet : connexion refusée ({msg}).",
+      "log.noProvider": "Wallet : aucun fournisseur détecté (window.ethereum absent).",
+      "log.accountChanged": "Wallet : compte changé vers {addr}.",
+      "log.noAccount": "Wallet : aucun compte actif.",
+      "log.chainChanged": "Wallet : réseau changé, solde rechargé.",
+      "log.refreshed": "Wallet actualisé : {addr}",
+      "log.refreshFail": "Wallet : impossible d'actualiser le solde.",
+      "log.disconnected": "Wallet déconnecté de l'interface.",
+      "log.paused": "Simulation mise en pause.",
+      "log.resumed": "Simulation reprise.",
+      "log.cycle": "Cycle #{n} • +{amt} SIM (palier {tier}, {rate} €/SIM*)",
+      "log.autoConvert": "Auto-conversion : {amt} SIM → {gain} € (fictif)",
+      "log.manualConvert": "Conversion manuelle : {amt} SIM → {gain} € (fictif)",
+      "log.configUpdated": "Paramètres appliqués : base {base} €, coefficient {coeff}, seuil {threshold}, auto {auto}",
+      "log.reset": "Compteurs réinitialisés.",
+      "log.exportJson": "Export JSON généré.",
+      "log.exportCsv": "Export CSV généré.",
+      "log.modeSim": "Mode simulation activé (valeurs fictives).",
+      "log.modeReal": "Mode réel activé (lecture seule on-chain).",
+      "log.realCheck": "On-chain : bloc {block}, solde {balance} {symbol} sur {chain}.",
+      "scout.title": "Réseau de scouts — modèle de croissance",
+      "scout.lead": "Le scout partage le projet, mesure son impact et fait grandir la plateforme. Le modèle ci-dessous estime la valeur créée pour le système, jamais une rémunération individuelle.",
+      "scout.nLabel": "Scouts actifs",
+      "scout.iLabel": "Partages par scout / mois",
+      "scout.cLabel": "Taux de conversion (%)",
+      "scout.vLabel": "Valeur fictive par participant (€)",
+      "scout.reach": "Portée mensuelle",
+      "scout.joined": "Participants actifs / mois",
+      "scout.value": "Valeur créée / mois (€*)",
+      "scout.perScout": "Valeur par scout (€*)",
+      "scout.note": "Modèle linéaire, sans commission de recrutement et sans structure multi-niveaux. Les montants sont fictifs : ils servent à illustrer la boucle de partage, pas à promettre un revenu.",
+      "strategy.title": "Stratégie de plateforme",
+      "strategy.lead": "Quatre piliers pour transformer un démonstrateur pédagogique en plateforme crédible, mesurable et internationale.",
+      "strategy.p1t": "1. Confiance vérifiable",
+      "strategy.p1b": "Code source public, aucun serveur, aucune collecte. La crédibilité vient de ce que l'utilisateur peut inspecter, pas de ce qu'on affirme.",
+      "strategy.p2t": "2. Valeur pédagogique",
+      "strategy.p2b": "Montrer le mécanisme plutôt que le vendre : paliers, conversion, journal d'audit et export des données rendent le modèle lisible.",
+      "strategy.p3t": "3. Diffusion internationale",
+      "strategy.p3b": "Interface bilingue, métadonnées structurées, contenus indexables et messages adaptés par canal : le partage devient un actif durable.",
+      "strategy.p4t": "4. Boucle de scouts",
+      "strategy.p4b": "Chaque scout documente un cas d'usage, le partage et mesure son impact. La valeur revient au système sous forme de contenu et de confiance.",
+      "strategy.roadmap": "Feuille de route",
+      "strategy.r1t": "Phase 1 — Publier",
+      "strategy.r1b": "dépôt public, licence MIT, page hébergée, métadonnées SEO et image sociale.",
+      "strategy.r2t": "Phase 2 — Prouver",
+      "strategy.r2b": "tests automatisés, guide de sécurité, politique de contribution, journal des versions.",
+      "strategy.r3t": "Phase 3 — Diffuser",
+      "strategy.r3b": "kit de lancement bilingue, publications ciblées, réponses aux communautés, suivi des sources de trafic.",
+      "strategy.r4t": "Phase 4 — Animer",
+      "strategy.r4b": "programme de scouts avec objectifs mesurables et rapport public mensuel.",
+      "security.title": "Sécurité et conformité",
+      "security.s1": "Politique de sécurité du contenu stricte : aucune ressource tierce, aucun script externe, aucun cadre intégré.",
+      "security.s2": "Aucune clé privée, aucune signature, aucune transaction : le wallet est interrogé en lecture seule.",
+      "security.s3": "Aucune télémétrie, aucun cookie publicitaire : les données restent dans le stockage local du navigateur.",
+      "security.s4": "Entrées validées et bornées, contenu du journal échappé, exports générés localement.",
+      "security.s5": "Mentions explicites de simulation sur chaque montant affiché.",
+      "security.s6": "Code source auditable, licence MIT, signalement de vulnérabilité documenté.",
+      "faq.title": "Questions fréquentes",
+      "faq.q1": "Est-ce que je peux gagner de l'argent avec ce site ?",
+      "faq.a1": "Non. Tous les montants sont simulés localement et n'ont aucune valeur marchande. Le site ne reçoit aucun paiement et ne distribue aucun gain.",
+      "faq.q2": "Que fait exactement la connexion au wallet ?",
+      "faq.a2": "Elle lit l'adresse publique, le réseau et le solde natif. Aucune signature, aucun transfert, aucune autorisation de dépense n'est demandée.",
+      "faq.q3": "Où vont mes données ?",
+      "faq.a3": "Nulle part. L'état du simulateur reste dans le stockage local de votre navigateur et vous pouvez l'effacer avec le bouton de réinitialisation.",
+      "faq.q4": "Puis-je réutiliser le code ?",
+      "faq.a4": "Oui, sous licence MIT. Le dépôt public contient le code, les tests, la stratégie et le guide de sécurité.",
+      "faq.q5": "Comment devenir scout ?",
+      "faq.a5": "En partageant le projet et en documentant un cas d'usage utile. Le modèle de scouts mesure la portée et la valeur créée pour la plateforme, sans rémunération individuelle.",
+      "footer.text": "Projet open source sous licence MIT. Simulation pédagogique sans valeur financière.",
+      "footer.security": "Sécurité"
+    },
+    en: {
+      "meta.title": "Unlimited Connected Simulator & Wallet — open-source educational demo",
+      "meta.description": "Open-source educational demo: fictional valuation simulator, read-only EIP-1193 wallet connector, scout growth model and platform strategy. No transaction, no real gain.",
+      "brand.name": "Unlimited Connected Simulator",
+      "brand.tagline": "Open-source demo — simulation",
+      "nav.simulator": "Simulator",
+      "nav.scouts": "Scouts",
+      "nav.strategy": "Strategy",
+      "nav.security": "Security",
+      "nav.faq": "FAQ",
+      "mode.title": "Mode selection",
+      "mode.sim": "Simulation",
+      "mode.real": "Real",
+      "mode.descSim": "Simulation mode: fictional valuation, computed locally, with no financial value.",
+      "mode.descReal": "Real mode: only the data returned by the network for your address, in read-only mode.",
+      "real.title": "Real mode — read-only on-chain data",
+      "real.lead": "No figure is invented here: the page only displays what the network returns for the connected address. No signature and no transaction is possible from this interface.",
+      "real.check": "Verify on-chain",
+      "real.chain": "Network",
+      "real.block": "Latest block",
+      "real.balance": "Native balance",
+      "real.address": "Address",
+      "real.needWallet": "Connect a wallet in read-only mode to query the network. Without a wallet, no real data can be read.",
+      "log.realFail": "On-chain read failed: no real data could be retrieved.",
+      "hero.kicker": "Educational simulation · read-only · open source",
+      "hero.title": "Understand an “unlimited” valuation model without risking a single cent",
+      "hero.lead": "A transparent simulator that shows what these mechanics actually do: numbers computed locally, a wallet connected in read-only mode, and no promise of returns.",
+      "hero.badge1": "€0 committed",
+      "hero.badge2": "Read-only wallet",
+      "hero.badge3": "No data sent",
+      "hero.cta1": "Open the simulator",
+      "hero.cta2": "See the strategy",
+      "disc.title": "This is not an investment.",
+      "disc.body": "All displayed amounts are fictional and computed in your browser. The wallet connector is strictly read-only: no signature, no transaction, no payment. Nothing here is financial advice.",
+      "disc.bodyReal": "Real mode: only the data returned by the network for your address is displayed, in read-only mode. No signature is requested, no transaction is possible from this page.",
+      "wallet.title": "Wallet connector (MetaMask / EIP-1193)",
+      "wallet.hint": "Read-only access to address, network and native balance. No signature requested.",
+      "wallet.connect": "Connect wallet",
+      "wallet.refresh": "Refresh",
+      "wallet.disconnect": "Disconnect",
+      "wallet.stateDisconnected": "Wallet disconnected",
+      "wallet.addrLabel": "Connected address",
+      "wallet.chainLabel": "Network (chainId)",
+      "wallet.balanceLabel": "On-chain native balance",
+      "wallet.balanceNote": "Read directly via eth_getBalance",
+      "wallet.connectedHint": "Wallet connected in read-only mode (no signature required).",
+      "wallet.noProviderHint": "No wallet detected. Install MetaMask or open this page in a Web3 browser.",
+      "wallet.refusedHint": "Connection cancelled or refused.",
+      "wallet.localHint": "Disconnected locally from the interface.",
+      "wallet.evmNetwork": "EVM network",
+      "sim.running": "Running",
+      "sim.stopped": "Stopped",
+      "strat.title": "“Unlimited Connected” strategy (simulation)",
+      "strat.formulaLabel": "Local formula:",
+      "strat.base": "Fictional base price (€ / SIM)",
+      "strat.coeff": "Tier coefficient",
+      "strat.threshold": "Auto-conversion threshold (SIM)",
+      "strat.profile": "Cadence profile",
+      "strat.profileBalanced": "Balanced (bounded)",
+      "strat.profileStep": "Discrete tiers",
+      "strat.autoLabel": "Automatically convert SIM tokens once the threshold is reached",
+      "strat.modeOn": "Auto-conversion: ON",
+      "strat.modeOff": "Auto-conversion: OFF",
+      "m.cycles": "Cycles executed",
+      "m.cyclesSub": "Interval: 2 s",
+      "m.tokens": "Simulated tokens (SIM)",
+      "m.tokensSub": "Virtual issuance per cycle",
+      "m.rate": "Unit valuation (SIM*)",
+      "m.tierLabel": "Active tier",
+      "m.eur": "Total converted (EUR*)",
+      "m.eurSub": "* Fictional, off-market",
+      "btn.stop": "Stop",
+      "btn.resume": "Resume",
+      "btn.convert": "Convert now",
+      "btn.apply": "Apply settings",
+      "btn.exportJson": "Export JSON",
+      "btn.exportCsv": "Export CSV",
+      "btn.reset": "Reset",
+      "logs.title": "Execution log",
+      "logs.countZero": "0 entries",
+      "logs.countOne": "1 entry",
+      "logs.countMany": "{n} entries",
+      "logs.nojs": "The simulator requires JavaScript. No network request is made.",
+      "log.ready": "Interface ready. Local simulation and read-only wallet.",
+      "log.walletConnected": "Wallet connected in read-only mode: {addr}",
+      "log.walletRefused": "Wallet: connection refused ({msg}).",
+      "log.noProvider": "Wallet: no provider detected (window.ethereum missing).",
+      "log.accountChanged": "Wallet: account changed to {addr}.",
+      "log.noAccount": "Wallet: no active account.",
+      "log.chainChanged": "Wallet: network changed, balance reloaded.",
+      "log.refreshed": "Wallet refreshed: {addr}",
+      "log.refreshFail": "Wallet: could not refresh balance.",
+      "log.disconnected": "Wallet disconnected from the interface.",
+      "log.paused": "Simulation paused.",
+      "log.resumed": "Simulation resumed.",
+      "log.cycle": "Cycle #{n} • +{amt} SIM (tier {tier}, {rate} €/SIM*)",
+      "log.autoConvert": "Auto-conversion: {amt} SIM → {gain} € (fictional)",
+      "log.manualConvert": "Manual conversion: {amt} SIM → {gain} € (fictional)",
+      "log.configUpdated": "Settings applied: base {base} €, coefficient {coeff}, threshold {threshold}, auto {auto}",
+      "log.reset": "Counters reset.",
+      "log.exportJson": "JSON export generated.",
+      "log.exportCsv": "CSV export generated.",
+      "log.modeSim": "Simulation mode enabled (fictional values).",
+      "log.modeReal": "Real mode enabled (read-only on-chain).",
+      "log.realCheck": "On-chain: block {block}, balance {balance} {symbol} on {chain}.",
+      "scout.title": "Scout network — growth model",
+      "scout.lead": "Scouts share the project, measure their impact and grow the platform. The model below estimates the value created for the system, never individual pay.",
+      "scout.nLabel": "Active scouts",
+      "scout.iLabel": "Shares per scout / month",
+      "scout.cLabel": "Conversion rate (%)",
+      "scout.vLabel": "Fictional value per participant (€)",
+      "scout.reach": "Monthly reach",
+      "scout.joined": "Active participants / month",
+      "scout.value": "Value created / month (€*)",
+      "scout.perScout": "Value per scout (€*)",
+      "scout.note": "Linear model, with no recruitment commission and no multi-level structure. Amounts are fictional: they illustrate the sharing loop, not a promised income.",
+      "strategy.title": "Platform strategy",
+      "strategy.lead": "Four pillars to turn an educational demo into a credible, measurable and international platform.",
+      "strategy.p1t": "1. Verifiable trust",
+      "strategy.p1b": "Public source code, no server, no tracking. Credibility comes from what users can inspect, not from what we claim.",
+      "strategy.p2t": "2. Educational value",
+      "strategy.p2b": "Show the mechanism instead of selling it: tiers, conversion, audit log and data export make the model readable.",
+      "strategy.p3t": "3. International reach",
+      "strategy.p3b": "Bilingual interface, structured metadata, indexable content and channel-specific messaging make sharing a durable asset.",
+      "strategy.p4t": "4. Scout loop",
+      "strategy.p4b": "Each scout documents a use case, shares it and measures the impact. Value returns to the system as content and trust.",
+      "strategy.roadmap": "Roadmap",
+      "strategy.r1t": "Phase 1 — Publish",
+      "strategy.r1b": "public repository, MIT licence, hosted page, SEO metadata and social image.",
+      "strategy.r2t": "Phase 2 — Prove",
+      "strategy.r2b": "automated tests, security guide, contribution policy, changelog.",
+      "strategy.r3t": "Phase 3 — Distribute",
+      "strategy.r3b": "bilingual launch kit, targeted posts, community answers, traffic source tracking.",
+      "strategy.r4t": "Phase 4 — Grow",
+      "strategy.r4b": "scout programme with measurable goals and a public monthly report.",
+      "security.title": "Security and compliance",
+      "security.s1": "Strict content security policy: no third-party resources, no external scripts, no embedded frames.",
+      "security.s2": "No private key, no signature, no transaction: the wallet is queried in read-only mode.",
+      "security.s3": "No telemetry, no advertising cookies: data stays in the browser local storage.",
+      "security.s4": "Validated and bounded inputs, escaped log content, locally generated exports.",
+      "security.s5": "Explicit simulation notices on every displayed amount.",
+      "security.s6": "Auditable source code, MIT licence, documented vulnerability reporting.",
+      "faq.title": "Frequently asked questions",
+      "faq.q1": "Can I earn money with this site?",
+      "faq.a1": "No. Every amount is simulated locally and has no market value. The site receives no payment and distributes no earnings.",
+      "faq.q2": "What does the wallet connection actually do?",
+      "faq.a2": "It reads the public address, the network and the native balance. No signature, no transfer, no spending approval is requested.",
+      "faq.q3": "Where does my data go?",
+      "faq.a3": "Nowhere. The simulator state stays in your browser local storage and you can erase it with the reset button.",
+      "faq.q4": "Can I reuse the code?",
+      "faq.a4": "Yes, under the MIT licence. The public repository contains the code, the tests, the strategy and the security guide.",
+      "faq.q5": "How do I become a scout?",
+      "faq.a5": "By sharing the project and documenting a useful use case. The scout model measures reach and value created for the platform, without individual pay.",
+      "footer.text": "Open-source project under the MIT licence. Educational simulation with no financial value.",
+      "footer.security": "Security"
+    }
+  };
+
+  const state = {
+    lang: "fr",
+    sim: {
+      cycles: 0,
+      tokens: 0,
+      rate: 1,
+      tier: 0,
+      eur: 0,
+      running: true,
+      config: { basePrice: 1, coeff: 0.05, threshold: 2, profile: "balanced", autoConvert: false },
+      logs: [],
+      scouted: false
+    },
+    wallet: { address: null },
+    mode: "sim",
+    real: { chainId: null, block: null, balance: null, at: null }
+  };
+
+  let timer = null;
+  let listenersBound = false;
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    walletDot: $("wallet-dot"),
+    walletPillText: $("wallet-pill-text"),
+    walletHint: $("wallet-hint"),
+    connectBtn: $("connect-wallet-btn"),
+    refreshBtn: $("refresh-wallet-btn"),
+    disconnectBtn: $("disconnect-wallet-btn"),
+    walletDetails: $("wallet-details"),
+    wAddress: $("w-address"),
+    wAddressFull: $("w-address-full"),
+    wChain: $("w-chain"),
+    wChainId: $("w-chain-id"),
+    wBalance: $("w-balance"),
+    modePill: $("strategy-mode-pill"),
+    cfgBase: $("cfg-base"),
+    cfgCoeff: $("cfg-coeff"),
+    cfgThreshold: $("cfg-threshold"),
+    cfgProfile: $("cfg-profile"),
+    cfgAuto: $("cfg-autoconvert"),
+    saveCfgBtn: $("save-cfg-btn"),
+    dot: $("status-dot"),
+    statusText: $("status-text"),
+    cycles: $("m-cycles"),
+    tokens: $("m-tokens"),
+    rate: $("m-rate"),
+    tier: $("m-tier"),
+    eur: $("m-eur"),
+    toggleBtn: $("toggle-btn"),
+    convertBtn: $("convert-btn"),
+    exportJson: $("export-json"),
+    exportCsv: $("export-csv"),
+    resetBtn: $("reset-btn"),
+    logBox: $("log-box"),
+    logCount: $("log-count"),
+    scN: $("sc-n"),
+    scI: $("sc-i"),
+    scC: $("sc-c"),
+    scV: $("sc-v"),
+    scReach: $("sc-reach"),
+    scJoined: $("sc-joined"),
+    scValue: $("sc-value"),
+    scPer: $("sc-per"),
+    modeSim: $("mode-sim"),
+    modeReal: $("mode-real"),
+    modeDesc: $("mode-desc"),
+    discBody: $("disc-body"),
+    realChain: $("real-chain"),
+    realBlock: $("real-block"),
+    realBalance: $("real-balance"),
+    realAddress: $("real-address"),
+    realNote: $("real-note"),
+    realCheckBtn: $("real-check-btn")
+  };
+
+  const t = (key, params) => {
+    const dict = I18N[state.lang] || I18N.fr;
+    let out = dict[key] !== undefined ? dict[key] : (I18N.fr[key] !== undefined ? I18N.fr[key] : key);
+    if (params) {
+      Object.keys(params).forEach((k) => {
+        out = out.split("{" + k + "}").join(String(params[k]));
+      });
+    }
+    return out;
+  };
+
+  const nf = (value, digits) => {
+    const locale = state.lang === "en" ? "en-US" : "fr-FR";
+    try {
+      return new Intl.NumberFormat(locale, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(value);
+    } catch (_) {
+      return value.toFixed(digits);
+    }
+  };
+
+  const clampNum = (value, min, max, fallback) => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  };
+
+  /* ---------- persistence ---------- */
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      const s = parsed.sim;
+      if (s && typeof s === "object") {
+        state.sim.cycles = Math.floor(clampNum(s.cycles, 0, MAX_CYCLES, 0));
+        state.sim.tokens = clampNum(s.tokens, 0, 1e12, 0);
+        state.sim.rate = clampNum(s.rate, 0.0001, 1e9, 1);
+        state.sim.tier = Math.floor(clampNum(s.tier, 0, 1e9, 0));
+        state.sim.eur = clampNum(s.eur, 0, 1e15, 0);
+        state.sim.running = s.running !== false;
+        const c = s.config && typeof s.config === "object" ? s.config : {};
+        state.sim.config = {
+          basePrice: clampNum(c.basePrice, 0.01, 1e6, 1),
+          coeff: clampNum(c.coeff, 0, 5, 0.05),
+          threshold: clampNum(c.threshold, 0.5, 1e6, 2),
+          profile: c.profile === "step" ? "step" : "balanced",
+          autoConvert: Boolean(c.autoConvert)
+        };
+        if (Array.isArray(s.logs)) {
+          state.sim.logs = s.logs
+            .filter((l) => l && typeof l.key === "string" && I18N.fr[l.key])
+            .slice(0, MAX_LOGS)
+            .map((l) => ({
+              time: String(l.time || "").slice(0, 12),
+              key: l.key,
+              params: l.params && typeof l.params === "object" ? l.params : null
+            }));
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 2, sim: state.sim }));
+    } catch (_) {}
+  }
+
+  function saveLang() {
+    try {
+      localStorage.setItem(LANG_KEY, state.lang);
+    } catch (_) {}
+  }
+
+  function loadLang() {
+    try {
+      const stored = localStorage.getItem(LANG_KEY);
+      if (stored === "en" || stored === "fr") return stored;
+    } catch (_) {}
+    try {
+      const url = new URL(window.location.href);
+      const q = (url.searchParams.get("lang") || "").toLowerCase();
+      if (q === "en" || q === "fr") return q;
+    } catch (_) {}
+    const nav = (navigator.language || "fr").toLowerCase();
+    return nav.startsWith("fr") ? "fr" : "en";
+  }
+
+  function loadMode() {
+    try {
+      const stored = localStorage.getItem(MODE_KEY);
+      if (stored === "real" || stored === "sim") return stored;
+    } catch (_) {}
+    return "sim";
+  }
+
+  function saveMode() {
+    try {
+      localStorage.setItem(MODE_KEY, state.mode);
+    } catch (_) {}
+  }
+
+  /* ---------- logging ---------- */
+
+  function addLog(key, params) {
+    const time = new Date().toLocaleTimeString(state.lang === "en" ? "en-GB" : "fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+    state.sim.logs.unshift({ time, key, params: params || null });
+    if (state.sim.logs.length > MAX_LOGS) state.sim.logs.pop();
+  }
+
+  const escapeHtml = (str) =>
+    String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  /* ---------- rendering ---------- */
+
+  let currentMode = null;
+
+  function applyMode() {
+    const isReal = state.mode === "real";
+    document.querySelectorAll(".sim-only").forEach((node) => node.classList.toggle("hidden", isReal));
+    document.querySelectorAll(".real-only").forEach((node) => node.classList.toggle("hidden", !isReal));
+
+    el.modeSim.classList.toggle("is-active", !isReal);
+    el.modeReal.classList.toggle("is-active", isReal);
+    el.modeSim.setAttribute("aria-pressed", isReal ? "false" : "true");
+    el.modeReal.setAttribute("aria-pressed", isReal ? "true" : "false");
+    el.modeDesc.setAttribute("data-i18n", isReal ? "mode.descReal" : "mode.descSim");
+    el.discBody.setAttribute("data-i18n", isReal ? "disc.bodyReal" : "disc.body");
+
+    el.realNote.classList.toggle("hidden", Boolean(state.wallet.address));
+    renderReal();
+
+    if (currentMode !== state.mode) {
+      currentMode = state.mode;
+      if (isReal) {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      } else if (state.sim.running) {
+        startLoop();
+      }
+    }
+  }
+
+  function renderReal() {
+    const chain = state.real.chainId ? CHAINS[state.real.chainId] : null;
+    el.realChain.textContent = state.real.chainId ? (chain ? chain.name : t("wallet.evmNetwork")) : "—";
+    el.realBlock.textContent = state.real.block !== null ? nf(state.real.block, 0) : "—";
+    el.realBalance.textContent = state.real.balance !== null ? state.real.balance : "—";
+    el.realAddress.textContent = state.wallet.address ? shortAddr(state.wallet.address) : "—";
+    if (!state.wallet.address) el.realNote.textContent = t("real.needWallet");
+  }
+
+  async function readRealData() {
+    if (!window.ethereum || !state.wallet.address) return false;
+    const [chainId, blockHex, balanceHex] = await Promise.all([
+      window.ethereum.request({ method: "eth_chainId" }),
+      window.ethereum.request({ method: "eth_blockNumber" }),
+      window.ethereum.request({ method: "eth_getBalance", params: [state.wallet.address, "latest"] })
+    ]);
+    const id = String(chainId || "").toLowerCase();
+    const chain = CHAINS[id] || { name: t("wallet.evmNetwork"), symbol: "ETH", decimals: 18 };
+    const block = Number(BigInt(blockHex));
+    const balance = formatBalance(balanceHex, chain.decimals) + " " + chain.symbol;
+
+    state.real = { chainId: id, block, balance, at: Date.now() };
+    renderReal();
+    el.realNote.classList.add("hidden");
+    addLog("log.realCheck", {
+      block: nf(block, 0),
+      balance: formatBalance(balanceHex, chain.decimals),
+      symbol: chain.symbol,
+      chain: chain.name
+    });
+    return true;
+  }
+
+  function applyLanguage() {
+    const dict = I18N[state.lang] || I18N.fr;
+    applyMode();
+    document.documentElement.lang = state.lang;
+    document.title = t("meta.title");
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", t("meta.description"));
+    const og = document.querySelector('meta[property="og:locale"]');
+    if (og) og.setAttribute("content", state.lang === "en" ? "en_US" : "fr_FR");
+
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const key = node.getAttribute("data-i18n");
+      if (dict[key] === undefined && I18N.fr[key] === undefined) return;
+      node.textContent = t(key);
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      const active = btn.getAttribute("data-lang") === state.lang;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    if (!state.wallet.address) el.walletPillText.textContent = t("wallet.stateDisconnected");
+    renderSim();
+    renderScouts();
+  }
+
+  function renderWalletHint() {
+    if (state.wallet.address) el.walletHint.textContent = t("wallet.connectedHint");
+  }
+
+  function renderSim() {
+    el.cycles.textContent = nf(Math.floor(state.sim.cycles), 0);
+    el.tokens.textContent = nf(state.sim.tokens, 4);
+    el.rate.textContent = nf(state.sim.rate, 4) + " €";
+    el.tier.textContent = nf(state.sim.tier, 0);
+    el.eur.textContent = nf(state.sim.eur, 2) + " €";
+    el.modePill.textContent = state.sim.config.autoConvert ? t("strat.modeOn") : t("strat.modeOff");
+
+    if (state.sim.running) {
+      el.dot.className = "dot pulse";
+      el.statusText.textContent = t("sim.running");
+      el.toggleBtn.textContent = t("btn.stop");
+      el.toggleBtn.className = "btn btn-stop";
+    } else {
+      el.dot.className = "dot paused";
+      el.statusText.textContent = t("sim.stopped");
+      el.toggleBtn.textContent = t("btn.resume");
+      el.toggleBtn.className = "btn btn-primary";
+    }
+
+    const count = state.sim.logs.length;
+    el.logCount.textContent = count === 0 ? t("logs.countZero") : count === 1 ? t("logs.countOne") : t("logs.countMany", { n: count });
+
+    el.logBox.innerHTML = state.sim.logs
+      .map((l) => {
+        const msg = escapeHtml(t(l.key, l.params));
+        return '<div class="log-entry"><span class="log-time">[' + escapeHtml(l.time) + ']</span><span class="log-msg">' + msg + "</span></div>";
+      })
+      .join("");
+  }
+
+  function renderScouts() {
+    const n = clampNum(el.scN.value, 1, 100000, 1);
+    const i = clampNum(el.scI.value, 0, 100, 0);
+    const c = clampNum(el.scC.value, 0, 100, 0) / 100;
+    const v = clampNum(el.scV.value, 0, 1000, 0);
+
+    const reach = n * i;
+    const joined = reach * c;
+    const value = joined * v;
+    const per = n > 0 ? value / n : 0;
+
+    el.scReach.textContent = nf(reach, 0);
+    el.scJoined.textContent = nf(joined, 0);
+    el.scValue.textContent = nf(value, 0) + " €";
+    el.scPer.textContent = nf(per, 2) + " €";
+  }
+
+  /* ---------- wallet (read-only) ---------- */
+
+  const shortAddr = (addr) => (!addr || addr.length < 10 ? addr || "—" : addr.slice(0, 6) + "…" + addr.slice(-4));
+
+  function setWalletDisconnected(hintKey) {
+    state.wallet.address = null;
+    el.walletDot.className = "dot idle";
+    el.walletPillText.textContent = t("wallet.stateDisconnected");
+    el.connectBtn.classList.remove("hidden");
+    el.refreshBtn.classList.add("hidden");
+    el.disconnectBtn.classList.add("hidden");
+    el.walletDetails.classList.add("hidden");
+    el.walletHint.textContent = hintKey ? t(hintKey) : t("wallet.hint");
+  }
+
+  function formatBalance(hex, decimals) {
+    try {
+      const raw = BigInt(hex);
+      const base = 10n ** BigInt(decimals);
+      const whole = raw / base;
+      let frac = (raw % base).toString().padStart(decimals, "0").slice(0, 6).replace(/0+$/, "");
+      const sep = state.lang === "en" ? "." : ",";
+      return nf(Number(whole), 0) + (frac ? sep + frac : "");
+    } catch (_) {
+      return "—";
+    }
+  }
+
+  async function readWalletState(address) {
+    if (!window.ethereum || !address) return;
+    const [chainId, balanceHex] = await Promise.all([
+      window.ethereum.request({ method: "eth_chainId" }),
+      window.ethereum.request({ method: "eth_getBalance", params: [address, "latest"] })
+    ]);
+
+    const id = String(chainId || "").toLowerCase();
+    const chain = CHAINS[id] || { name: t("wallet.evmNetwork"), symbol: "ETH", decimals: 18 };
+
+    state.wallet.address = address;
+    el.walletDot.className = "dot";
+    el.walletPillText.textContent = shortAddr(address);
+    el.walletHint.textContent = t("wallet.connectedHint");
+    el.wAddress.textContent = shortAddr(address);
+    el.wAddressFull.textContent = address;
+    el.wChain.textContent = chain.name;
+    el.wChainId.textContent = "chainId : " + id;
+    el.wBalance.textContent = formatBalance(balanceHex, chain.decimals) + " " + chain.symbol;
+
+    el.connectBtn.classList.add("hidden");
+    el.refreshBtn.classList.remove("hidden");
+    el.disconnectBtn.classList.remove("hidden");
+    el.walletDetails.classList.remove("hidden");
+  }
+
+  function bindProviderEvents() {
+    if (!window.ethereum || listenersBound || typeof window.ethereum.on !== "function") return;
+    listenersBound = true;
+
+    window.ethereum.on("accountsChanged", async (accounts) => {
+      if (!accounts || accounts.length === 0) {
+        setWalletDisconnected("wallet.refusedHint");
+        addLog("log.noAccount");
+      } else {
+        try {
+          await readWalletState(accounts[0]);
+          addLog("log.accountChanged", { addr: shortAddr(accounts[0]) });
+        } catch (_) {
+          addLog("log.refreshFail");
+        }
+      }
+      saveState();
+      renderSim();
+    });
+
+    window.ethereum.on("chainChanged", async () => {
+      if (!state.wallet.address) return;
+      try {
+        await readWalletState(state.wallet.address);
+        addLog("log.chainChanged");
+      } catch (_) {
+        addLog("log.refreshFail");
+      }
+      saveState();
+      renderSim();
+    });
+  }
+
+  async function connectWallet() {
+    if (!window.ethereum) {
+      addLog("log.noProvider");
+      setWalletDisconnected("wallet.noProviderHint");
+      saveState();
+      renderSim();
+      return;
+    }
+    el.connectBtn.disabled = true;
+    try {
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      if (accounts && accounts[0]) {
+        bindProviderEvents();
+        await readWalletState(accounts[0]);
+        addLog("log.walletConnected", { addr: shortAddr(accounts[0]) });
+        if (state.mode === "real") await readRealData();
+      }
+    } catch (err) {
+      addLog("log.walletRefused", { msg: err && err.message ? String(err.message).slice(0, 80) : "error" });
+      setWalletDisconnected("wallet.refusedHint");
+    } finally {
+      el.connectBtn.disabled = false;
+      saveState();
+      renderSim();
+    }
+  }
+
+  /* ---------- simulation ---------- */
+
+  function convertTokens(key) {
+    if (state.sim.tokens <= 0) return;
+    const amount = state.sim.tokens;
+    const gain = amount * state.sim.rate;
+    state.sim.eur += gain;
+    state.sim.tokens = 0;
+    addLog(key, { amt: nf(amount, 4), gain: nf(gain, 2) });
+  }
+
+  function step() {
+    if (!state.sim.running) return;
+    state.sim.cycles += 1;
+
+    const cfg = state.sim.config;
+    state.sim.tier = Math.floor(state.sim.cycles / 10);
+    const wave = cfg.profile === "balanced" ? Math.sin(state.sim.cycles * 0.35) * 0.03 : 0;
+    state.sim.rate = Math.max(0.05, cfg.basePrice * (1 + cfg.coeff * state.sim.tier + wave));
+
+    const minted = 0.15 + Math.random() * 0.1;
+    state.sim.tokens += minted;
+
+    addLog("log.cycle", {
+      n: nf(state.sim.cycles, 0),
+      amt: nf(minted, 4),
+      tier: nf(state.sim.tier, 0),
+      rate: nf(state.sim.rate, 4)
+    });
+
+    if (cfg.autoConvert && state.sim.tokens >= cfg.threshold) convertTokens("log.autoConvert");
+
+    saveState();
+    renderSim();
+  }
+
+  function startLoop() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(step, TICK_MS);
+  }
+
+  /* ---------- config ---------- */
+
+  function syncConfigInputs() {
+    el.cfgBase.value = String(state.sim.config.basePrice);
+    el.cfgCoeff.value = String(state.sim.config.coeff);
+    el.cfgThreshold.value = String(state.sim.config.threshold);
+    el.cfgProfile.value = state.sim.config.profile;
+    el.cfgAuto.checked = Boolean(state.sim.config.autoConvert);
+  }
+
+  function applyConfig() {
+    state.sim.config = {
+      basePrice: clampNum(el.cfgBase.value, 0.01, 1e6, 1),
+      coeff: clampNum(el.cfgCoeff.value, 0, 5, 0.05),
+      threshold: clampNum(el.cfgThreshold.value, 0.5, 1e6, 2),
+      profile: el.cfgProfile.value === "step" ? "step" : "balanced",
+      autoConvert: Boolean(el.cfgAuto.checked)
+    };
+    syncConfigInputs();
+    addLog("log.configUpdated", {
+      base: nf(state.sim.config.basePrice, 2),
+      coeff: nf(state.sim.config.coeff, 2),
+      threshold: nf(state.sim.config.threshold, 2),
+      auto: state.sim.config.autoConvert ? "ON" : "OFF"
+    });
+    saveState();
+    renderSim();
+  }
+
+  /* ---------- exports ---------- */
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ---------- events ---------- */
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const lang = btn.getAttribute("data-lang");
+      if (lang !== "fr" && lang !== "en") return;
+      state.lang = lang;
+      saveLang();
+      applyLanguage();
+      saveState();
+    });
+  });
+
+  el.connectBtn.addEventListener("click", connectWallet);
+
+  el.refreshBtn.addEventListener("click", async () => {
+    if (!state.wallet.address) return;
+    el.refreshBtn.disabled = true;
+    try {
+      await readWalletState(state.wallet.address);
+      addLog("log.refreshed", { addr: shortAddr(state.wallet.address) });
+    } catch (_) {
+      addLog("log.refreshFail");
+    } finally {
+      el.refreshBtn.disabled = false;
+      saveState();
+      renderSim();
+    }
+  });
+
+  el.disconnectBtn.addEventListener("click", () => {
+    setWalletDisconnected("wallet.localHint");
+    state.real = { chainId: null, block: null, balance: null, at: null };
+    addLog("log.disconnected");
+    saveState();
+    renderSim();
+    applyMode();
+  });
+
+  el.modeSim.addEventListener("click", () => {
+    if (state.mode === "sim") return;
+    state.mode = "sim";
+    saveMode();
+    addLog("log.modeSim");
+    saveState();
+    applyLanguage();
+  });
+
+  el.modeReal.addEventListener("click", () => {
+    if (state.mode === "real") return;
+    state.mode = "real";
+    saveMode();
+    addLog("log.modeReal");
+    saveState();
+    applyLanguage();
+    if (state.wallet.address) {
+      readRealData().catch(() => addLog("log.realFail"));
+    }
+  });
+
+  el.realCheckBtn.addEventListener("click", async () => {
+    if (!window.ethereum || !state.wallet.address) {
+      addLog("log.noProvider");
+      applyMode();
+      return;
+    }
+    el.realCheckBtn.disabled = true;
+    try {
+      await readRealData();
+    } catch (_) {
+      addLog("log.realFail");
+    } finally {
+      el.realCheckBtn.disabled = false;
+      saveState();
+      renderSim();
+    }
+  });
+
+  el.toggleBtn.addEventListener("click", () => {
+    state.sim.running = !state.sim.running;
+    addLog(state.sim.running ? "log.resumed" : "log.paused");
+    saveState();
+    renderSim();
+  });
+
+  el.convertBtn.addEventListener("click", () => {
+    convertTokens("log.manualConvert");
+    saveState();
+    renderSim();
+  });
+
+  el.saveCfgBtn.addEventListener("click", applyConfig);
+  el.cfgAuto.addEventListener("change", applyConfig);
+
+  el.exportJson.addEventListener("click", () => {
+    const payload = {
+      mode: "local_simulation_read_only_wallet",
+      generatedAt: new Date().toISOString(),
+      lang: state.lang,
+      wallet: state.wallet.address ? { address: state.wallet.address, access: "read-only" } : null,
+      simulation: state.sim,
+      disclaimer: "Fictional values. No transaction, no financial value."
+    };
+    downloadFile("simulateur-etat.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    addLog("log.exportJson");
+    saveState();
+    renderSim();
+  });
+
+  el.exportCsv.addEventListener("click", () => {
+    const rows = ["time,message"].concat(
+      state.sim.logs.map((l) => '"' + l.time.replace(/"/g, '""') + '","' + t(l.key, l.params).replace(/"/g, '""') + '"')
+    );
+    downloadFile("simulateur-journal.csv", rows.join("\n"), "text/csv;charset=utf-8;");
+    addLog("log.exportCsv");
+    saveState();
+    renderSim();
+  });
+
+  el.resetBtn.addEventListener("click", () => {
+    const keepCfg = Object.assign({}, state.sim.config);
+    const keepRunning = state.sim.running;
+    state.sim = {
+      cycles: 0,
+      tokens: 0,
+      rate: keepCfg.basePrice,
+      tier: 0,
+      eur: 0,
+      running: keepRunning,
+      config: keepCfg,
+      logs: [],
+      scouted: true
+    };
+    addLog("log.reset");
+    saveState();
+    renderSim();
+  });
+
+  [el.scN, el.scI, el.scC, el.scV].forEach((input) => {
+    input.addEventListener("input", renderScouts);
+  });
+
+  /* ---------- boot ---------- */
+
+  state.lang = loadLang();
+  state.mode = loadMode();
+  loadState();
+  if (!state.sim.scouted) {
+    addLog("log.ready");
+    state.sim.scouted = true;
+  }
+  syncConfigInputs();
+  applyLanguage();
+  renderScouts();
+  if (state.mode === "sim") startLoop();
+})();
+</script>
+</body>
+</html>

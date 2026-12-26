@@ -1,0 +1,18 @@
+{
+  "name": "Simulateur Connecté Illimité & Wallet",
+  "short_name": "Simulateur",
+  "description": "Démonstrateur pédagogique : valorisation fictive et wallet en lecture seule. Aucune transaction, aucun gain réel.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "categories": ["education", "finance", "developer"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

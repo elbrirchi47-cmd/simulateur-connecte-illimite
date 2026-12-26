@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elbrirchi47-cmd.github.io/simulateur-connecte-illimite/sitemap.xml
